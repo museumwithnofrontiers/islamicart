@@ -47,7 +47,8 @@ const FIELDS = computed(() => [
 ])
 
 // Legacy's search languages, named in the page's language (in English where
-// its table had no name), those the package carries.
+// its table had no name), those the package carries,
+// keyed by the package's ISO 639-1 codes (Swedish is sv, not legacy's se).
 const LANGUAGE_NAMES = computed(() => ({
   ar: t('islamicart.dbLang.ar'),
   de: t('islamicart.dbLang.de'),
@@ -58,7 +59,7 @@ const LANGUAGE_NAMES = computed(() => ({
   he: t('islamicart.dbLang.he'),
   it: t('islamicart.dbLang.it'),
   pt: t('islamicart.dbLang.pt'),
-  se: t('islamicart.dbLang.se'),
+  sv: t('islamicart.dbLang.se'),
   tr: t('islamicart.dbLang.tr'),
 }))
 const searchLanguages = computed(() =>
