@@ -118,8 +118,9 @@ export default {
           italic: true,
           title: 'islamicart.home.exploreTooltip',
           // Legacy's pm_partner_list_eiac.php?type=museum: the museums of
-          // PROJECTS.explore (declared below, after this object is built).
-          to: { name: 'partners-results', query: { type: 'museum', project: '928f5e0d-53e3-5f53-b9c2-5af389c30dd4' } },
+          // PROJECTS.explore (declared below, after this object is built):
+          // the manifest's second project.
+          to: { name: 'partners-results', query: { type: 'museum', project: manifest.projectIds?.[1] } },
           gap: true,
         },
       ],
@@ -439,17 +440,18 @@ export default {
 // own name and links; which of them this website searches by default, offers
 // through the "Explore" opt-in, and groups under each partner-entrance panel
 // are this site's own editorial choices, not modelled in the data package
-// (#1727 decision 5) — kept here, next to the rest of this website's config,
-// keyed by the project UUIDs this data package exports (confirmed with
-// `npm pack @museumwnf/islamicart-data`, manifest.json's `projects`).
+// (#1727 decision 5) — kept here, next to the rest of this website's config.
+// The project ids are the manifest's own: `projectIds` lists the primary
+// project first, then the companion (the exporter's instance file sets that
+// order), so no id is written here.
 
 export const PROJECTS = {
   // 'Discover Islamic Art' — legacy database.php's own project, always
   // searched and browsed.
-  discover: '61c122ac-ea86-5462-8bab-6b86138c49b2',
+  discover: manifest.projectIds?.[0],
   // 'Explore Islamic Art Collections' — legacy's "Include Explore Islamic
   // Art Collections" checkbox, opt-in.
-  explore: '928f5e0d-53e3-5f53-b9c2-5af389c30dd4',
+  explore: manifest.projectIds?.[1],
 }
 
 export const search = {

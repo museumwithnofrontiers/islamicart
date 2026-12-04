@@ -6,8 +6,8 @@ import { StandaloneDatabaseForm } from '@museumwnf/viewer-layout/standalone'
 
 // The Database entrance as legacy's database.php, the standalone family's
 // form (viewer-layout's `StandaloneDatabaseForm`): three keyword rows, each
-// searched in a category, the century range, the search language, Go and
-// the portal's complete listing. Islamic Art's own: Explore Islamic Art
+// searched in a category, the century range, the search language, and Go (the link to the
+// legacy portal's complete listing is gone: it led off the site). Islamic Art's own: Explore Islamic Art
 // Collections' opt-in under the language, and "Glossary & Spelling" in the
 // last column, which opens legacy's window (GlossarySpelling.vue) at its
 // size. Go writes the query the results page reads (DatabaseResults.vue,
@@ -84,8 +84,6 @@ function go({ rows, from, to }) {
   return router.push({ name: 'database-results', query })
 }
 
-const LISTING = 'https://www.museumwnf.org/database_searchform.php'
-
 // Legacy's openWindow('glossarysearch.php', 'languagepolicies', …): one
 // window, reused, 700 by 600.
 const glossaryHref = computed(() => router.resolve({ name: 'glossary-spelling', query: { lang: locale.value } }).href)
@@ -102,7 +100,6 @@ function openGlossary() {
     :from-years="FROM_YEARS"
     :to-years="TO_YEARS"
     :languages="searchLanguages"
-    :listing-href="LISTING"
     @search="go"
   >
     <template #aside>

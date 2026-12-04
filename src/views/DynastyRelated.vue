@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { isRtl, mdInline, removeEndingPoint, useI18n } from '@museumwnf/viewer-core'
-import { legacyOrder } from '../composables/catalogue.js'
+import { catalogueOrder } from '../composables/catalogue.js'
 import { useData } from '../composables/data.js'
 import { useDynasties } from '../composables/dynasties.js'
 import DynastiesBack from '../dynasties/DynastiesBack.vue'
@@ -27,7 +27,7 @@ const { textOf, recordsOf } = useDynasties()
 
 const type = computed(() => (props.kind === 'monuments' ? 'monument' : 'object'))
 const name = computed(() => mdInline(removeEndingPoint(textOf(props.id).name ?? '')))
-const records = computed(() => legacyOrder(recordsOf(props.id, type.value)))
+const records = computed(() => catalogueOrder(recordsOf(props.id, type.value)))
 const last = computed(() => Math.max(1, Math.ceil(records.value.length / PAGE_SIZE)))
 const page = computed(() => Math.min(last.value, Math.max(1, Number(route.query.page) || 1)))
 

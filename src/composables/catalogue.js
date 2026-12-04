@@ -129,7 +129,7 @@ export function dateWindow(filters) {
 // heading, the tiles, the side panel and the pages around it): the three
 // facets above, both projects (legacy's pclist_all.php always read the
 // Discover Islamic Art and the Explore Islamic Art Collections records), the
-// date window, legacy's order and twenty records a page.
+// date window, the catalogue order and twenty records a page.
 
 // The row: the thumbnail, the name, the country, the date, the dynasties and
 // the holder. Shared with the Timeline gallery (composables/timeline.js) and
@@ -137,24 +137,12 @@ export function dateWindow(filters) {
 // shape.
 export const itemRecord = (item) => itemRow(item, ['country', 'dates', 'dynasties', 'holder'])
 
-// Legacy's order: `ORDER BY start_date * 1, project, country, partner code,
-// number`, a record with no start first (MySQL's NULL), the four keys read
-// from the record's legacy key (mwnf3:objects:ISL:it:Mus01:26; the partner
-// code without its first two letters, as legacy's SUBSTRING(museum_id, 3)).
-const legacyKey = (item) => {
-  const [, , project = '', country = '', partner = '', number = '0'] = (item.backward_compatibility ?? '').split(':')
-  return { project, country, partner: partner.slice(2), number: Number(number) || 0 }
-}
-const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
-export function legacyOrder(list) {
-  const start = (item) => (Number.isFinite(item.start_date) ? item.start_date : -Infinity)
-  return [...list].sort((a, b) => {
-    const ka = legacyKey(a)
-    const kb = legacyKey(b)
-    return (start(a) - start(b) || 0)
-      || byText(ka.project, kb.project) || byText(ka.country, kb.country)
-      || byText(ka.partner, kb.partner) || ka.number - kb.number
-  })
+// The catalogue order: the package's `sort_key`, each item's position in the
+// order the exporter computes on inventory fields (the start date, none
+// first, then the project, country, holder and name). No legacy key is read.
+const sortKey = (item) => (Number.isFinite(item.sort_key) ? item.sort_key : Infinity)
+export function catalogueOrder(list) {
+  return [...list].sort((a, b) => sortKey(a) - sortKey(b))
 }
 
 // Legacy's tile (pclist_all.php): the name; the date and the free-text
@@ -218,7 +206,7 @@ export const permanentCollectionResultsSpec = {
     const window = dateWindow(filters)
     return window ? dateRange(list, { ...window, mode: CATALOGUE_DATE_MODE }) : list
   },
-  sort: legacyOrder,
+  sort: catalogueOrder,
   pageSize: CATALOGUE_PAGE_SIZE,
   record: resultTile,
   // The count is in the heading, as legacy's "[N Objects, M Monuments]".

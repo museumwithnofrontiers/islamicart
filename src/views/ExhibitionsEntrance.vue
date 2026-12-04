@@ -4,6 +4,7 @@ import { I18nTextInline, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { SocialLinks, chromeSource } from '@museumwnf/viewer-layout'
 import { exhibitionsTree, minisiteHref } from '../composables/exhibitions.js'
 import { useData } from '../composables/data.js'
+import exhibitionPictures from '../exhibition-pictures.json'
 
 // Legacy's Virtual Exhibitions landing page (exhibitions/ISL/index.php), a
 // page apart from Discover Islamic Art's others, with a frame of its own: a
@@ -40,19 +41,20 @@ const language = computed({
   set: (code) => { locale.value = code },
 })
 
-// The exhibition's legacy number names its picture (images/item_<n>.jpg).
-const legacyNumber = (exhibition) => /^mwnf3:exhibitions:(\d+)$/.exec(exhibition.backward_compatibility ?? '')?.[1]
+// Each exhibition's picture is one of this page's own files (legacy's
+// images/item_<n>.jpg), named for the exhibition collection's id: the
+// inventory holds no picture for it.
 
 const exhibitions = computed(() => {
   const root = exhibitionsTree.root.value
   if (!root) return []
   return exhibitionsTree.children(root.id).map((exhibition) => {
-    const number = legacyNumber(exhibition)
+    const file = exhibitionPictures[exhibition.id]
     return {
       id: exhibition.id,
       title: mdStrip(tr('collections', exhibition.id).title ?? exhibition.internal_name),
       href: minisiteHref(exhibition.id, locale.value) ?? undefined,
-      picture: number ? frame(`item_${number}.jpg`) : null,
+      picture: file ? frame(file) : null,
     }
   })
 })

@@ -1,6 +1,6 @@
 import { CATALOGUE_PAGE_SIZE, partnerView, removeEndingPoint } from '@museumwnf/viewer-core'
 import { PROJECTS } from '../dataset.config.js'
-import { inScope, legacyOrder, resultTile } from './catalogue.js'
+import { inScope, catalogueOrder, resultTile } from './catalogue.js'
 import { useData } from './data.js'
 
 // The partner specs: what viewer-layout's `PartnerListView` renders on
@@ -162,7 +162,7 @@ export function partnerItemsSpec(partnerId, type) {
     entity: 'items',
     keys: [],
     scope: (item) => item.partner_id === partnerId && item.type === kind && (kind === 'monument' || inScope(item, true)),
-    sort: legacyOrder,
+    sort: catalogueOrder,
     pageSize: CATALOGUE_PAGE_SIZE,
     record: resultTile,
     summary: () => [],
