@@ -1,6 +1,6 @@
 import { CATALOGUE_PAGE_SIZE } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
-import { centuries, inScope, legacyOrder, resultTile } from './catalogue.js'
+import { centuries, inScope, catalogueOrder, resultTile } from './catalogue.js'
 
 // The Timeline, as legacy's hcr_home.php, hcr_result.php and hcr_gallery.php
 // read it, drawn by viewer-layout's standalone family (TimelineEntrance.vue,
@@ -123,8 +123,8 @@ export function wordLine(search, t, locale) {
 export const wordFile = (search, locale) => `DIA_${search.country}-${search.start}-${search.end}-${locale}.doc`
 
 // hcr_gallery.php: Discover Islamic Art's objects and monuments dated inside
-// the period, in the country when one is chosen, in legacy's order (the
-// start, then the end, then the record's key), twenty a page.
+// the period, in the country when one is chosen, in the catalogue order (the
+// start, then the end, then the sort key), twenty a page.
 const galleryScope = (search) => (item) =>
   inScope(item, false)
   && (!search.country || item.country_id === search.country)
@@ -136,7 +136,7 @@ export function galleryItems(search) {
 }
 
 const galleryOrder = (list) =>
-  legacyOrder(list).sort((a, b) => (a.start_date - b.start_date) || (a.end_date - b.end_date))
+  catalogueOrder(list).sort((a, b) => (a.start_date - b.start_date) || (a.end_date - b.end_date))
 
 export function gallerySpec(search) {
   return {

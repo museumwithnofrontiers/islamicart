@@ -72,13 +72,14 @@ describe('item sheet spec', () => {
     expect(value({ ...object, country_id: 'pse' }, { address: 'Street 1', location: 'Hebron' })).toBe('Hebron, Palestine')
   })
 
-  it('names no country where legacy named none: the Palestinian museum, the listed Palestinian monuments', () => {
+  it('names no country where the package says so (show_country: the Palestinian museum, the listed Palestinian monuments)', () => {
     const countries = (entity) => (entity === 'countries' ? { pse: { name: 'Palestine' } } : {})
     const value = (record) => row(fieldsOf(record), 'location').value({ record, translations: countries, text: { location: 'Jerusalem' } })
-    expect(value({ ...object, country_id: 'pse', partner_id: '325b7505-1527-5442-99ea-6a40f8c43d3f' })).toBe('Jerusalem')
-    expect(value({ ...object, country_id: 'pse', partner_id: 'another-partner' })).toBe('Jerusalem, Palestine')
-    expect(value({ ...monument, country_id: 'pse', mwnf_reference: 'PA 25' })).toBe('Jerusalem')
-    expect(value({ ...monument, country_id: 'pse', mwnf_reference: 'PA 12' })).toBe('Jerusalem, Palestine')
+    expect(value({ ...object, country_id: 'pse', show_country: false })).toBe('Jerusalem')
+    expect(value({ ...object, country_id: 'pse', show_country: true })).toBe('Jerusalem, Palestine')
+    expect(value({ ...monument, country_id: 'pse', show_country: false })).toBe('Jerusalem')
+    // A package without the field names the country.
+    expect(value({ ...monument, country_id: 'pse' })).toBe('Jerusalem, Palestine')
   })
 
   it('closes both sheets with the rights line', () => {
