@@ -125,6 +125,8 @@ export default {
         },
       ],
       highlight: {
+        // Legacy's home_items_img.txt, in its order, as the items' inventory
+        // ids (src/home-items.json): one a day by the day of the year.
         list: homeItems,
         heading: 'islamicart.home.highlight',
         alsoKnownAs: 'islamicart.home.alsoKnownAs',
@@ -370,7 +372,7 @@ export default {
       meta: meta('partners', 'partners', 'items', 'countries'),
     },
     // The Artistic Introduction is a website of its own now
-    // (src/minisites.json): the addresses this site gave its pages lead there.
+    // (the package's collection `url`): the addresses this site gave its pages lead there.
     {
       path: '/artistic-introduction',
       name: 'artistic-introduction',
@@ -392,7 +394,7 @@ export default {
       component: () => import('./views/ExhibitionsEntrance.vue'),
       meta: { ...meta('exhibitions', 'collections'), bare: true },
     },
-    // Each exhibition is a website of its own now (src/minisites.json): the
+    // Each exhibition is a website of its own now (the package's collection `url`): the
     // addresses this site gave its pages lead there.
     {
       path: '/exhibitions/:exhibitionId',

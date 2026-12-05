@@ -4,7 +4,7 @@ import { useI18n } from '@museumwnf/viewer-core'
 import { exhibitionsTree, minisiteHref } from '../composables/exhibitions.js'
 
 // An exhibition's pages left this site: each exhibition is a website of its
-// own (its mini-site, src/minisites.json). The addresses this site gave them
+// own (its mini-site, at the address the package gives it). The addresses this site gave them
 // lead there — an exhibition and its introduction to the mini-site's home,
 // a theme to its first page.
 const props = defineProps({

@@ -21,12 +21,13 @@ const { locale } = useI18n()
 const pkg = useDataPackage()
 const config = useSiteConfig()
 const { tr } = useData()
-const { dynasties, textOf, dateLine, recordsOf } = useDynasties()
+const { dynasties, textOf, dateLine } = useDynasties()
 
 const dynasty = computed(() => (dynasties.value ?? []).find((d) => d.id === props.id) ?? null)
 const text = computed(() => (dynasty.value ? textOf(dynasty.value.id) : {}))
-const objects = computed(() => recordsOf(props.id, 'object').length)
-const monuments = computed(() => recordsOf(props.id, 'monument').length)
+// Its objects and monuments, as the package counts them.
+const objects = computed(() => dynasty.value?.object_count ?? 0)
+const monuments = computed(() => dynasty.value?.monument_count ?? 0)
 // The client's own timeline of the dynasty's years (DynastyTimeline.vue).
 const timeline = computed(() => (dynasty.value?.from_ad != null ? { name: 'dynasty-timeline', params: { id: props.id } } : null))
 

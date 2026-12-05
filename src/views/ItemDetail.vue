@@ -7,7 +7,7 @@ import {
 import { StandaloneItemSheet } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
 import { artIntroHref } from '../composables/artIntro.js'
-import { exhibitionLinksForItem, minisiteHref } from '../composables/exhibitions.js'
+import { exhibitionLinksForItem, inLanguage } from '../composables/exhibitions.js'
 import { partnerViewOf } from '../composables/partner.js'
 import { itemSheetSpec } from '../composables/sheet.js'
 import { hasEvents } from '../composables/timeline.js'
@@ -66,12 +66,12 @@ const related = {
 
 // The holding museum (decision D3, inventory-app#2035): the item's holder
 // text, then the partner it refers to as `PartnerPanel`'s summary — "About
-// {name}, {city}, {country}", linked to the partner's page. Legacy showed
-// no such link for an associated museum (`associated_museums`, the
-// package's `level: 'associated_partner'`), and neither does this page.
+// {name}, {city}, {country}", linked to the partner's page: the package's
+// `holder_partner_id`, which is null for an associated museum (legacy
+// showed no such link for `associated_museums`).
 function holderPartner(record, language) {
-  const partner = partnerById.value.get(record.partner_id)
-  if (!partner || partner.level === 'associated_partner') return null
+  const partner = record.holder_partner_id ? partnerById.value.get(record.holder_partner_id) : null
+  if (!partner) return null
   return partnerViewOf(partner, tr('partners', partner.id, language))
 }
 
@@ -96,9 +96,9 @@ const artIntroHome = () => artIntroHref(locale.value)
 // read it: "Exhibition | *Theme*".
 const onDisplayInGroups = (record) => [{
   heading: 'islamicart.item.relExhibition',
-  links: exhibitionLinksForItem(record.id).map((l) => ({
+  links: exhibitionLinksForItem(record).map((l) => ({
     label: `${mdInline(l.label)} | <i>${mdInline(l.theme)}</i>`,
-    href: minisiteHref(l.exhibitionId, locale.value, l.at) ?? undefined,
+    href: inLanguage(l.url, locale.value) ?? undefined,
   })),
 }]
 

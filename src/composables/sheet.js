@@ -11,19 +11,12 @@ import { PROJECTS } from '../dataset.config.js'
 // from the `dynasties` translations the spec asks for). Every label is an
 // entry name, written out so the check that every name resolves can read it.
 
-// The linked dynasties' names in the sheet's language only (RecordView's
-// `translations`, which reads no other language): legacy joined dynasty_texts
-// on that language, and a dynasty without a text in it was not printed.
-const dynastyNames = (c) =>
-  (c.record.dynasty_ids ?? [])
-    .map((id) => c.translations('dynasties')[id]?.name)
-    .filter(Boolean)
-    .join(', ')
-
 // Legacy's free-text Period / Dynasty line, without its ending period as
-// legacy printed it; the record's linked dynasties stand in when it has none,
-// and keep their own popouts (decision D5, inventory-app#2233).
-const periodDynasty = (c) => removeEndingPoint(c.text.dynasty) || dynastyNames(c)
+// legacy printed it; the record's linked dynasties' names in the sheet's
+// language stand in when it has none, and keep their own popouts (decision
+// D5, inventory-app#2233). Composed by the exporter: the text's
+// `dynasty_line` (inventory-app pass 3).
+const periodDynasty = (c) => c.text.dynasty_line ?? ''
 
 // A field legacy printed without its ending period (removeEndingPoint in
 // modules/database_item.php); the others it printed as written.
@@ -61,7 +54,8 @@ const monumentFacts = [
   { key: 'date', label: 'islamicart.sheet.dateOfMonument', value: plain('dates') },
   { key: 'architects', label: 'islamicart.sheet.architects', value: 'architects' },
   { key: 'dynasty', label: 'islamicart.sheet.periodDynasty', value: periodDynasty },
-  { key: 'patrons', label: 'islamicart.sheet.patrons', value: (c) => c.text.patrons ?? c.text.initial_owner },
+  // The patrons, else the original owner: the text's `patrons_line`.
+  { key: 'patrons', label: 'islamicart.sheet.patrons', value: 'patrons_line' },
 ]
 
 const objectFacts = [

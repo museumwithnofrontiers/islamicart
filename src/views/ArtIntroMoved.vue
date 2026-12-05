@@ -5,7 +5,7 @@ import { useI18n } from '@museumwnf/viewer-core'
 import { artIntroHref, artIntroPosition, artIntroRoot } from '../composables/artIntro.js'
 
 // The Artistic Introduction's pages left this site: it is a website of its
-// own (its mini-site, src/minisites.json). The addresses this site gave them
+// own (its mini-site, at the address the package gives it). The addresses this site gave them
 // lead there — the entrance to the mini-site's home, a theme (and its page,
 // `?tab`) to the same page there.
 const props = defineProps({ themeId: { type: String, default: null } })
