@@ -102,10 +102,14 @@ const onDisplayInGroups = (record) => [{
   })),
 }]
 
-// The THG galleries, by name: the package carries no address for them yet,
+// The THG galleries, by name in the page's language (else the English name
+// the package also carries): the package carries no address for them yet,
 // and the legacy page's same-page anchors lead nowhere in this one.
 const thgGalleryGroups = (record) => [{
-  links: (record.thg_galleries ?? []).map((g) => ({ id: g.name, label: mdInline(g.name) })),
+  links: (record.thg_galleries ?? []).map((g) => {
+    const name = g.names?.[locale.value] ?? g.name
+    return { id: g.id ?? g.name, label: mdInline(name) }
+  }),
 }]
 </script>
 

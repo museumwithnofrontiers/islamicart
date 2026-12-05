@@ -51,6 +51,12 @@ export default {
   // must be kept in step if the site ever moves off GitHub Pages.
   site: {
     origin: 'https://museumwithnofrontiers.github.io/islamicart',
+    // The legacy host this site replaces: once islamicart.museumwnf.org
+    // points here, an old address opens the page it names, from viewer-core's
+    // fixed list of legacy addresses (`openLegacyAddress`, with the build's
+    // 404 page from vite.config.js), as Publications does. (Read from its
+    // address: a bare `a.b.c` string reads as a text key to the texts check.)
+    legacyHost: new URL('https://islamicart.museumwnf.org').host,
   },
 
   // All pages are website-specific views (below) — no generic entity pages.
@@ -132,10 +138,10 @@ export default {
         alsoKnownAs: 'islamicart.home.alsoKnownAs',
         action: 'islamicart.home.viewDescription',
         route: 'item',
-        // Legacy's own picture of the day (libs/class.homepage_item.inc.php):
-        // random_image/DIA_new/1.jpg to 171.jpg, a cycle of its own by the day
-        // of the year, kept under theme/assets/legacy/.
-        pictures: Array.from({ length: 171 }, (_, i) => `legacy/random_image/DIA_new/${i + 1}.jpg`),
+        // The picture of the day: one of the package's own pictures, by the
+        // day of the year (user decision D-1′, inventory-app pass 6), in place
+        // of legacy's own cycle of 171 picture files.
+        pictures: 'inventory',
         // Legacy's place line (diaTemplates/randomText.php), as the item
         // sheet's: the location and the province without their ending
         // period, then the country, left out where the sheet leaves it out.

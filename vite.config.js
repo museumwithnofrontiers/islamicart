@@ -10,6 +10,9 @@ import { defineViewerConfig } from '@museumwnf/viewer-core/vite'
 const viewerConfig = defineViewerConfig({
   dataPackage: '@museumwnf/islamicart-data',
   plugins: [vue()],
+  // The build's 404.html is the site itself, so an old islamicart.museumwnf.org
+  // address reaches it and opens the page it names (site.legacyHost).
+  notFoundPage: true,
 })
 
 export default defineConfig({
