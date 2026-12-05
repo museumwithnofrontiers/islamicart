@@ -17,14 +17,18 @@ const fieldsOf = (record) => itemSheetSpec.fields({ record })
 const sectionsOf = (record) => itemSheetSpec.sections({ record })
 
 describe('item sheet spec', () => {
-  it('prints the free-text Period / Dynasty line without its ending period, else the linked names', () => {
+  it('prints the Period / Dynasty line the package composes (the free text, else the linked names)', () => {
     for (const record of [object, monument]) {
       const field = row(fieldsOf(record), 'dynasty')
       expect(field.label).toBe('islamicart.sheet.periodDynasty')
-      expect(field.value({ record, translations, text: { dynasty: 'Mamluk period.' } })).toBe('Mamluk period')
+      expect(field.value({ record, translations, text: { dynasty: 'Mamluk period.', dynasty_line: 'Mamluk period' } })).toBe('Mamluk period')
     }
-    expect(row(fieldsOf(object), 'dynasty').value({ record: object, translations, text: {} })).toBe('Mamluks')
+    expect(row(fieldsOf(object), 'dynasty').value({ record: object, translations, text: { dynasty_line: 'Mamluks' } })).toBe('Mamluks')
     expect(row(fieldsOf(monument), 'dynasty').value({ record: monument, translations, text: {} })).toBe('')
+  })
+
+  it("prints a monument's patrons line as the package composes it", () => {
+    expect(row(fieldsOf(monument), 'patrons').value).toBe('patrons_line')
   })
 
   it('prints the fields legacy stripped without their ending period, the others as written', () => {
@@ -90,7 +94,7 @@ describe('item sheet spec', () => {
 })
 
 describe('item sheet spec, languages', () => {
-  it('prints no linked dynasty name in a language the dynasty has no text in', () => {
+  it('prints no Period / Dynasty line where the package composes none in that language', () => {
     const none = () => ({})
     expect(row(fieldsOf(object), 'dynasty').value({ record: object, translations: none, text: {} })).toBe('')
   })

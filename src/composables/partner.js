@@ -19,8 +19,8 @@ const { countryLabel, md, mdInline, partnerLabel, partners, tr } = useData()
 // pm_partner_list.php read them: per country, by the country's name in the
 // page's language, the project's partners of one type by name, and under
 // them every associated partner of theirs by name, the "Further Associated"
-// entries (legacy's base name) last.
-const furtherAssociated = (partner) => /^further associated /i.test(tr('partners', partner.id, 'en').name ?? '')
+// entries last (the package's `is_further_associated`).
+const furtherAssociated = (partner) => partner?.is_further_associated === true
 // Legacy's ORDER BY, as MySQL's utf8_general_ci compares: case and accents
 // folded, then character by character, so "‘Ajlun" comes after the letters.
 const folded = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -147,10 +147,8 @@ export function partnerProfileView(partner, text) {
   return view
 }
 
-// Legacy listed no About tab for its "Further Associated Museums" entries,
-// by their name in the three languages it checked.
-const FURTHER_ASSOCIATED = ['Further Associated Museums', 'Otros museos asociados', 'Autres musées associés']
-export const listsAbout = (partner, text) => !FURTHER_ASSOCIATED.includes(String(text?.name ?? '').trim())
+// Legacy listed no About tab for its "Further Associated Museums" entries.
+export const listsAbout = (partner) => !furtherAssociated(partner)
 
 // That page's records (PartnerItems.vue), as legacy's two queries read them:
 // a museum's objects of both projects, an institution's monuments of every

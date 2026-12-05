@@ -50,7 +50,7 @@ export const yearLabel = (t, year) => t('islamicart.tl.ad').replace('[DATE]', St
 
 // HCRList::Search: an event with an end runs into the period, one without
 // falls inside it, both bounds left open; the country, when one is chosen;
-// in order of its first year.
+// in order of its first year (the package's `sort_rank`).
 export function findEvents(search) {
   const { country, start, end } = search
   return (timelineEvents.value ?? [])
@@ -60,7 +60,7 @@ export function findEvents(search) {
       const inPeriod = to ? to > start && from < end : from > start && from < end
       return inPeriod && (!country || event.country_id === country)
     })
-    .sort((a, b) => (a.year_from - b.year_from) || (a.display_order - b.display_order))
+    .sort((a, b) => (a.sort_rank ?? Infinity) - (b.sort_rank ?? Infinity))
 }
 
 /** An event as hcr_result.php printed it: its years, its country, its description. */

@@ -70,10 +70,10 @@ export const SEARCH_SCORE = {
 // ── The facets of the Permanent Collection ─────────────────────────────────
 //
 // Countries and institutions by name; dynasties in the order they rose, as
-// legacy listed them. A value the reference entity does not carry is not
+// legacy listed them (the package's `sort_rank`). A value the reference entity does not carry is not
 // offered: the label would be an id.
 
-const dynastyFrom = (id) => dynasties.value?.find((d) => d.id === id)?.from_ad ?? 9999
+const dynastyRank = (id) => dynasties.value?.find((d) => d.id === id)?.sort_rank ?? Infinity
 
 export const FACETS = {
   country: {
@@ -85,7 +85,7 @@ export const FACETS = {
     values: (item) => item.dynasty_ids ?? [],
     label: dynastyLabel,
     include: (id) => (dynasties.value ?? []).some((d) => d.id === id),
-    sort: (a, b) => dynastyFrom(a.value) - dynastyFrom(b.value),
+    sort: (a, b) => dynastyRank(a.value) - dynastyRank(b.value),
   },
   partner: {
     field: 'partner_id',

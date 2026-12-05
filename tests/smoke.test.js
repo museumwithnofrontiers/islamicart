@@ -5,7 +5,6 @@ import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/standalone'
 import ownTexts from '../locales/en.json'
 import config, { PROJECTS, SITE_LANGUAGES } from '../src/dataset.config.js'
 import { useData } from '../src/composables/data.js'
-import minisites from '../src/minisites.json'
 import sponsors from '../src/legacy/sponsors.json'
 
 // The same two layers main.js assembles, in the same order: the shared bundle
@@ -712,14 +711,14 @@ describe('website smoke test', () => {
 
   // Each exhibition is a website of its own (a mini-site, inventory-app#2359):
   // this site lists the exhibitions and links each to its own address
-  // (src/minisites.json), and an item sheet links the exhibition pages that
-  // place the item, on the mini-site.
+  // (the package's collection `url`), and an item sheet links the exhibition
+  // pages that place the item, on the mini-site (its `on_display_in`).
   it('lists the exhibitions, each leading to its own website', async () => {
     const [collections] = await loadEntities(['collections'])
     const root = collections.find((c) => c.purpose === 'exhibitions-root')
     expect(root).toBeTruthy()
     const exhibitions = collections.filter((c) => c.parent_id === root.id)
-    for (const exhibition of exhibitions) expect(minisites[exhibition.id], exhibition.internal_name).toMatch(/^https:\/\//)
+    for (const exhibition of exhibitions) expect(exhibition.url, exhibition.internal_name).toMatch(/^https:\/\/.*\/#\/$/)
 
     // Legacy's landing page (exhibitions/ISL/index.php), in its own frame:
     // its title, and the exhibitions in two columns, the first ten and the rest.
@@ -731,7 +730,7 @@ describe('website smoke test', () => {
     expect(columns).toEqual([Math.min(10, exhibitions.length), Math.max(0, exhibitions.length - 10)])
     const hrefs = Array.from(host.querySelectorAll('.exh-menu a')).map((a) => a.getAttribute('href'))
     expect(hrefs).toHaveLength(exhibitions.length)
-    for (const href of hrefs) expect(Object.values(minisites).some((base) => href.startsWith(base))).toBe(true)
+    for (const href of hrefs) expect(exhibitions.some((exhibition) => href.startsWith(exhibition.url))).toBe(true)
     // The frame is the page's: the site's shell draws no header around it.
     expect(host.querySelector('.mwnf-heading')).toBeNull()
     app.unmount()
@@ -760,12 +759,12 @@ describe('website smoke test', () => {
     const [collections, items] = await loadEntities(['collections', 'items'])
     const marker = collections.find((c) => c.purpose === 'artistic-introduction-root')
     const root = collections.find((c) => c.parent_id === marker.id)
-    expect(minisites[root.id]).toMatch(/^https:\/\//)
+    expect(root.url).toMatch(/^https:\/\/.*\/#\/$/)
 
     const { app, host } = await mountSite(`#/item/${encodeURIComponent(items[0].id)}?lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.islamicart-artintro-link a')).not.toBeNull(), { timeout: 20000 })
     const link = host.querySelector('.islamicart-artintro-link a')
-    expect(link.getAttribute('href')).toBe(`${minisites[root.id]}#/?lang=en`)
+    expect(link.getAttribute('href')).toBe(`${root.url}?lang=en`)
     app.unmount()
   }, 30000)
 
