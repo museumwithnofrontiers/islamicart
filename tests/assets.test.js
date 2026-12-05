@@ -15,7 +15,7 @@ describe('legacy chrome assets', () => {
 
   it('holds no file the manifest does not list', () => {
     const listed = new Set(Object.keys(sources.files))
-    // Every file, in the folder and its subfolders (random_image/DIA_new).
+    // Every file, in the folder and its subfolders.
     const present = readdirSync(resolve('theme/assets/legacy'), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name !== 'SOURCES.json')
       .map((entry) => `${relative(process.cwd(), entry.parentPath).split(sep).join('/')}/${entry.name}`)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { itemSheetSpec, legacyCitation } from '../src/composables/sheet.js'
 import { PROJECTS } from '../src/dataset.config.js'
+import NO_COUNTRY from '../src/no-country.json'
 
 // The item sheet's own rows, over a hand-built record and translation: the
 // fields the legacy-parity story (inventory-app#2233) added to the package —
@@ -76,14 +77,16 @@ describe('item sheet spec', () => {
     expect(value({ ...object, country_id: 'pse' }, { address: 'Street 1', location: 'Hebron' })).toBe('Hebron, Palestine')
   })
 
-  it('names no country where the package says so (show_country: the Palestinian museum, the listed Palestinian monuments)', () => {
+  it("names no country for the site's own list (src/no-country.json: the Islamic Museum's objects, 28 monuments)", () => {
     const countries = (entity) => (entity === 'countries' ? { pse: { name: 'Palestine' } } : {})
     const value = (record) => row(fieldsOf(record), 'location').value({ record, translations: countries, text: { location: 'Jerusalem' } })
-    expect(value({ ...object, country_id: 'pse', show_country: false })).toBe('Jerusalem')
-    expect(value({ ...object, country_id: 'pse', show_country: true })).toBe('Jerusalem, Palestine')
-    expect(value({ ...monument, country_id: 'pse', show_country: false })).toBe('Jerusalem')
-    // A package without the field names the country.
-    expect(value({ ...monument, country_id: 'pse' })).toBe('Jerusalem, Palestine')
+    const museum = NO_COUNTRY.partners[0]
+    expect(value({ ...object, country_id: 'pse', partner_id: museum })).toBe('Jerusalem')
+    expect(value({ ...object, country_id: 'pse', partner_id: 'another-partner' })).toBe('Jerusalem, Palestine')
+    expect(value({ ...monument, id: NO_COUNTRY.items[3], country_id: 'pse' })).toBe('Jerusalem')
+    // A monument of that partner is not an object of its museum; the package's show_country is not read.
+    expect(value({ ...monument, country_id: 'pse', partner_id: museum, show_country: false })).toBe('Jerusalem, Palestine')
+    expect(NO_COUNTRY.items).toHaveLength(28)
   })
 
   it('closes both sheets with the rights line', () => {

@@ -1,5 +1,6 @@
 import { removeEndingPoint, renderInline, renderPlain, useDataPackage } from '@museumwnf/viewer-core'
 import { PROJECTS } from '../dataset.config.js'
+import NO_COUNTRY from '../no-country.json'
 
 // The item sheet, as a spec: what viewer-layout's `RecordView` renders on
 // `/item/:id`. The mechanics — which language the record is read in, what is
@@ -24,10 +25,12 @@ const plain = (key) => (c) => removeEndingPoint(String(c.text[key] ?? ''))
 
 // Legacy's Location line: the location and the province without their ending
 // period, then the country's name in the sheet's language ("London, England,
-// United Kingdom"). Whether the country is named is the package's
-// `show_country`: the exporter keeps legacy's exceptions (the Palestinian
-// museum's objects, some Palestinian monuments).
-export const namesCountry = (record) => record.show_country !== false
+// United Kingdom"). Legacy named no country after a place in Jerusalem
+// (class.exhibition.inc.php, "JERUSALEM - DIPLOMATIC CODE"): this site's own
+// rule, kept in src/no-country.json by inventory id — the objects of the
+// Islamic Museum at Al-Aqsa Mosque (its partner) and 28 monuments.
+export const namesCountry = (record) =>
+  !(NO_COUNTRY.items.includes(record.id) || (record.type === 'object' && NO_COUNTRY.partners.includes(record.partner_id)))
 const locationWithCountry = (c) =>
   [c.text.location, c.text.province]
     .map((part) => removeEndingPoint(part ?? ''))
