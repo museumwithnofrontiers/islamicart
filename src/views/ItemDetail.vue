@@ -7,7 +7,7 @@ import {
 import { StandaloneItemSheet } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
 import { artIntroHref } from '../composables/artIntro.js'
-import { exhibitionLinksForItem, inLanguage } from '../composables/exhibitions.js'
+import { exhibitionLinksForItem, withLanguageParam } from '../composables/exhibitions.js'
 import { partnerViewOf } from '../composables/partner.js'
 import { itemSheetSpec } from '../composables/sheet.js'
 import { hasEvents } from '../composables/timeline.js'
@@ -98,7 +98,7 @@ const onDisplayInGroups = (record) => [{
   heading: 'islamicart.item.relExhibition',
   links: exhibitionLinksForItem(record).map((l) => ({
     label: `${mdInline(l.label)} | <i>${mdInline(l.theme)}</i>`,
-    href: inLanguage(l.url, locale.value) ?? undefined,
+    href: withLanguageParam(l.url, locale.value) ?? undefined,
   })),
 }]
 

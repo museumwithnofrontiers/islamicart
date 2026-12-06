@@ -17,7 +17,7 @@ export const exhibitionsTree = useCollectionTree({ purpose: 'exhibitions-root', 
 const collectionById = byId('collections')
 
 /** A mini-site address in the page language (the mini-site reads `?lang=`). Null without one. */
-export function inLanguage(url, language) {
+export function withLanguageParam(url, language) {
   if (!url) return null
   return language ? `${url}?lang=${encodeURIComponent(language)}` : url
 }
@@ -28,10 +28,10 @@ export function inLanguage(url, language) {
  * order). Null for an exhibition with no mini-site.
  */
 export function minisiteHref(exhibitionId, language, at = null) {
-  if (!at) return inLanguage(collectionById.value.get(exhibitionId)?.url, language)
+  if (!at) return withLanguageParam(collectionById.value.get(exhibitionId)?.url, language)
   const theme = exhibitionsTree.children(exhibitionId)[at.theme - 1]
   const page = theme ? exhibitionsTree.children(theme.id)[at.page - 1] : null
-  return inLanguage(page ? collectionById.value.get(page.id)?.url : null, language)
+  return withLanguageParam(page ? collectionById.value.get(page.id)?.url : null, language)
 }
 
 // What legacy's item sheet listed under "On display in › Exhibitions"

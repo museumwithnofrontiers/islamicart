@@ -239,41 +239,24 @@ describe('website smoke test', () => {
   // Legacy's database.php: three keyword rows in their categories, joined by
   // and/or, the centuries, the search language, the Explore opt-in, Go; in
   // legacy's words. Go writes the query the results page reads.
-  it("renders the Database entrance as legacy's database.php", async () => {
-    const { app, host, router } = await mountSite('#/database?lang=en')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-db__criteria')).not.toBeNull(), { timeout: 20000 })
-    expect(host.querySelector('.mwnf-standalone-db__criteria').textContent).toBe('Enter your criteria:')
-    expect(host.querySelectorAll('.mwnf-standalone-db__keyword')).toHaveLength(3)
-    expect(host.querySelectorAll('.mwnf-standalone-db__cond')).toHaveLength(2)
-    expect([...host.querySelectorAll('.mwnf-standalone-db__field select')[0].options].map((o) => o.textContent))
-      .toEqual(['Keyword(s)', 'Name', 'Location', 'Provenance', 'Period/Dynasty', 'Patron', 'Architect/Artist/Master', 'Material/Technique', 'Other'])
-    expect(host.querySelector('.mwnf-standalone-db__options').textContent).toContain('Include Explore Islamic Art Collections')
-    expect(host.querySelector('.mwnf-standalone-db__go button').textContent).toBe('Go')
-    const glossary = host.querySelector('.mwnf-standalone-db__aside a')
-    expect(glossary.textContent).toBe('Glossary & Spelling')
-    expect(glossary.getAttribute('href')).toBe('#/glossary-spelling?lang=en')
+  // Pass 8 (S1): the Database page is the global database search
+  // (viewer-layout's StandaloneGlobalDatabaseSearch), scoped to this site, with
+  // Explore Islamic Art Collections as legacy's opt-in.
+  it('renders the Database page as the global search, with the Explore opt-in', async () => {
+    const { app, host } = await mountSite('#/database?lang=en')
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-gdb__form')).not.toBeNull(), { timeout: 20000 })
+    expect(host.querySelector('.mwnf-gdb__option').textContent).toContain('Include Explore Islamic Art Collections')
+    expect(host.querySelector('.mwnf-gdb__option i').textContent).toBe('Explore Islamic Art Collections')
+    app.unmount()
+  }, 30000)
 
-    const [first, second] = host.querySelectorAll('.mwnf-standalone-db__keyword')
-    first.value = 'bowl'
-    first.dispatchEvent(new Event('input'))
-    second.value = 'Cairo'
-    second.dispatchEvent(new Event('input'))
-    const field2 = host.querySelectorAll('.mwnf-standalone-db__field select')[1]
-    field2.value = 'location'
-    field2.dispatchEvent(new Event('change'))
-    const cond2 = host.querySelector('.mwnf-standalone-db__cond')
-    cond2.value = 'OR'
-    cond2.dispatchEvent(new Event('change'))
-    host.querySelector('.islamicart-db-epm input').click()
-    // The search language is its own key: the page stays in English.
-    await vi.waitFor(() => expect(host.querySelectorAll('.mwnf-standalone-db__language option').length).toBeGreaterThan(1))
-    const language = host.querySelector('.mwnf-standalone-db__language select')
-    language.value = 'fr'
-    language.dispatchEvent(new Event('change'))
-    host.querySelector('form.mwnf-standalone-db').dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database-results'), { timeout: 20000 })
-    expect(router.currentRoute.value.query).toMatchObject({
-      q: 'bowl', field: 'keyword', q2: 'Cairo', field2: 'location', op2: 'OR', epm: '1', searchlanguage: 'fr', lang: 'en',
+  // An old search's address (the former results page, legacy's form keys)
+  // opens the global search with the same search.
+  it('opens an old results address as the global search', async () => {
+    const { app, router } = await mountSite('#/database/results?q=bowl&field=keyword&q2=Cairo&field2=location&op2=OR&epm=1&searchlanguage=fr&lang=en')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database'), { timeout: 20000 })
+    expect(router.currentRoute.value.query).toEqual({
+      q: 'bowl', in: 'keyword', q2: 'Cairo', in2: 'location', op2: 'OR', searchlang: 'fr', opt: 'epm', lang: 'en',
     })
     app.unmount()
   }, 30000)
@@ -295,93 +278,6 @@ describe('website smoke test', () => {
     expect(host.querySelector('.mwnf-standalone-glossary__definition').textContent).toContain('An Arabic script of angular and stylised characters')
     // The other languages' spellings arrive with their own translations, after the definition.
     await vi.waitFor(() => expect([...host.querySelectorAll('.mwnf-standalone-glossary__spellings li')].map((li) => li.textContent)).toContain('Coufique'), { timeout: 20000 })
-    app.unmount()
-  }, 30000)
-
-  // The database results run on the composed `CatalogueResultsView` with
-  // legacy's search (viewer-core's `useLegacySearch`, composables/search.js).
-  // Decision D3's country rule (legacy's `getKeywordCountry`) is exercised
-  // directly: this Jordanian cross's own texts never say "Jordan" (the
-  // fixture was picked for that), so it is found only because the word names
-  // its country.
-  it('finds an item through the country-name expansion, not a literal text match', async () => {
-    const [items] = await loadEntities(['items'])
-    const cross = items.find((i) => i.id === '55ec1f26-ba55-52bc-a1b6-556c48ff41e4')
-    expect(cross.country_id).toBe('jor')
-
-    // Its name narrows the twelve-a-page list to it; "Jordan" is not in its text.
-    const { app, host } = await mountSite('#/database/results?q=Jordan&field=keyword&q2=Greek+cross&field2=name&op2=AND')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    expect(host.textContent).toContain('A bronze Greek cross')
-    // Legacy's heading with the count; no recap of what was searched.
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toMatch(/^Results of your search \| \d+ records$/)
-    app.unmount()
-  }, 30000)
-
-  // Legacy's database_results.php: the "Refine your search" band, the way
-  // back, the list beside the first record's preview, twelve a page; in
-  // Arabic, legacy's Arabic words.
-  it('renders the database results as legacy drew them', async () => {
-    const { app, host } = await mountSite('#/database/results?q=mosque&field=keyword&lang=ar')
-    // The Arabic words arrive after the page.
-    await vi.waitFor(() => expect([...host.querySelectorAll('.mwnf-standalone-refine__label')].map((l) => l.textContent)).toEqual(['تنقية البحث:', 'في']), { timeout: 40000 })
-    expect(host.querySelector('.mwnf-standalone-refine__button--new').textContent).toBe('بحث جديد')
-    expect(host.querySelectorAll('.mwnf-standalone-list__cell').length).toBe(12)
-    const first = host.querySelector('.mwnf-standalone-list__name').textContent
-    expect(host.querySelector('.mwnf-standalone-list__preview strong').textContent).toBe(first.replace(/,$/, ''))
-    app.unmount()
-    localStorage.removeItem('mwnf.language')
-  }, 60000)
-
-  // Decision D3: the counts are legacy's, every language searched unless one
-  // is chosen. Measured on legacy's database_results.php on 2026-11-01
-  // (Discover Islamic Art only): "mosque" through its glossary spellings,
-  // "Iran" also in Turkish words with a dotless ı, "ذهب" with the site in
-  // Arabic and its vowel signs counting.
-  it.each([
-    ['mosque', '', 431],
-    ['bowl', '', 90],
-    ['Iran', '', 142],
-    ['ذهب', '&lang=ar', 273],
-  ])('finds as many records as legacy for %s', async (word, extra, count) => {
-    const { app, host } = await mountSite(`#/database/results?q=${encodeURIComponent(word)}&field=keyword${extra}`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 40000 })
-    expect(summaryTotal(host)).toBe(count)
-    app.unmount()
-    // The language a visitor picks is kept; the tests after this one read English.
-    localStorage.removeItem('mwnf.language')
-  }, 60000)
-
-  // The Explore checkbox widens the database search the same way it widens
-  // the Permanent Collection (composables/catalogue.js's `inScope`, shared
-  // by both specs).
-  it('widens the database search when Explore is set in the URL', async () => {
-    const { app: withoutEpm, host: hostWithoutEpm } = await mountSite('#/database/results')
-    await vi.waitFor(() => expect(hostWithoutEpm.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    const totalWithoutEpm = summaryTotal(hostWithoutEpm)
-    withoutEpm.unmount()
-
-    const { app: withEpm, host: hostWithEpm } = await mountSite('#/database/results?epm=1')
-    await vi.waitFor(() => expect(hostWithEpm.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    const totalWithEpm = summaryTotal(hostWithEpm)
-    withEpm.unmount()
-
-    expect(totalWithEpm).not.toBe(totalWithoutEpm)
-  }, 60000)
-
-  // The refine row (composables/search.js's `q4`/`field4`/`op4`) narrows an
-  // existing search further, the same way legacy's "Refine" panel added a
-  // fourth keyword to the three already submitted.
-  it('narrows a search with the refine row', async () => {
-    const { app: broad, host: broadHost } = await mountSite('#/database/results?q=Jordan&field=keyword')
-    await vi.waitFor(() => expect(broadHost.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    const broadTotal = summaryTotal(broadHost)
-    broad.unmount()
-
-    const { app, host } = await mountSite('#/database/results?q=Jordan&field=keyword&q4=cross&field4=keyword&op4=AND')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    expect(summaryTotal(host)).toBeLessThan(broadTotal)
-    expect(host.textContent).toContain('A bronze Greek cross')
     app.unmount()
   }, 30000)
 
