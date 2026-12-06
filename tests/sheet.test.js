@@ -94,6 +94,21 @@ describe('item sheet spec', () => {
       expect(sectionsOf(record).at(-1)).toMatchObject({ key: 'copyright', label: 'islamicart.sheet.copyrightInformation', value: 'copyright' })
     }
   })
+
+  it('prints the short text as the Description when there is no long one (legacy, on EPM records)', () => {
+    for (const record of [object, monument]) {
+      const sections = sectionsOf(record)
+      const short = row(sections, 'shortAsDescription')
+      expect(row(sections, 'description')).toMatchObject({ label: 'islamicart.sheet.description', value: 'description' })
+      expect(short).toMatchObject({ label: 'islamicart.sheet.description', value: 'short_description' })
+      expect(sections.indexOf(short)).toBe(sections.indexOf(row(sections, 'description')) + 1)
+      expect(short.when({ record, text: { short_description: 'A brass basin.' } })).toBe(true)
+      expect(short.when({ record, text: { description: '  ', short_description: 'A brass basin.' } })).toBe(true)
+      expect(short.when({ record, text: { description: 'A long text.', short_description: 'A brass basin.' } })).toBe(false)
+    }
+    // The toggle follows the description, so it folds the short text only under a long one.
+    expect(itemSheetSpec.shortDescriptionAfter).toBe('description')
+  })
 })
 
 describe('item sheet spec, languages', () => {
