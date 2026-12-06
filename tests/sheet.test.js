@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { itemSheetSpec, legacyCitation } from '../src/composables/sheet.js'
+import { itemSheetSpec, legacyCitation, resultNamesCountry } from '../src/composables/sheet.js'
 import { PROJECTS } from '../src/dataset.config.js'
 import NO_COUNTRY from '../src/no-country.json'
 
@@ -87,6 +87,20 @@ describe('item sheet spec', () => {
     // A monument of that partner is not an object of its museum; the package's show_country is not read.
     expect(value({ ...monument, country_id: 'pse', partner_id: museum, show_country: false })).toBe('Jerusalem, Palestine')
     expect(NO_COUNTRY.items).toHaveLength(28)
+  })
+
+  it('applies the same rule to a result of the global search, read as the package item (pass 10, S2)', () => {
+    const museum = NO_COUNTRY.partners[0]
+    const records = new Map([
+      ['held', { ...object, id: 'held', partner_id: museum }],
+      ['other', { ...object, id: 'other', partner_id: 'another-partner' }],
+    ])
+    const names = resultNamesCountry((id) => records.get(id))
+    expect(names({ id: 'held', type: 'object' })).toBe(false)
+    expect(names({ id: 'other', type: 'object' })).toBe(true)
+    // A listed monument, whether or not this site's package is loaded yet.
+    expect(names({ id: NO_COUNTRY.items[0], type: 'monument' })).toBe(false)
+    expect(names({ id: 'elsewhere', type: 'object' })).toBe(true)
   })
 
   it('closes both sheets with the rights line', () => {

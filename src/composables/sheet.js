@@ -31,6 +31,15 @@ const plain = (key) => (c) => removeEndingPoint(String(c.text[key] ?? ''))
 // Islamic Museum at Al-Aqsa Mosque (its partner) and 28 monuments.
 export const namesCountry = (record) =>
   !(NO_COUNTRY.items.includes(record.id) || (record.type === 'object' && NO_COUNTRY.partners.includes(record.partner_id)))
+
+// The same rule for a result of the Database page's global search (pass 10,
+// S2): the result is read as this site's record (`recordOf(id)`, the
+// package's item), since the search does not return the holder; a result
+// this site does not carry is held to the list of records alone.
+export const resultNamesCountry = (recordOf) => (hit) => {
+  const record = recordOf(hit.id)
+  return record ? namesCountry(record) : !NO_COUNTRY.items.includes(hit.id)
+}
 const locationWithCountry = (c) =>
   [c.text.location, c.text.province]
     .map((part) => removeEndingPoint(part ?? ''))

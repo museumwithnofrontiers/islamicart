@@ -1,9 +1,9 @@
 import { languageLabels, mwnfLinks, offeredLanguages, removeEndingPoint, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
 import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
-import { StandaloneGlobalDatabaseSearch, StandaloneShell } from '@museumwnf/viewer-layout/standalone'
+import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
 import homeItems from './home-items.json'
 import { namesCountry } from './composables/sheet.js'
-import { databaseQuery, databaseScope } from './composables/search.js'
+import { databaseQuery } from './composables/search.js'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/legacy/SOURCES.json names where
@@ -285,12 +285,12 @@ export default {
       meta: meta('permanent-collection', 'items', 'countries', 'dynasties', 'partners', 'timeline_events'),
     },
     {
-      // The global database search, scoped to this site (composables/search.js).
+      // The global database search, scoped to this site (composables/search.js),
+      // with this site's no-country rule (views/Database.vue), which reads the items.
       path: '/database',
       name: 'database',
-      component: StandaloneGlobalDatabaseSearch,
-      props: () => ({ scope: databaseScope() }),
-      meta: meta('database'),
+      component: () => import('./views/Database.vue'),
+      meta: meta('database', 'items'),
     },
     {
       // glossarysearch.php: the Glossary & Spelling window the Database
