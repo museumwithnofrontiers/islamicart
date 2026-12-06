@@ -93,14 +93,6 @@
   margin-inline-end: 0;
 }
 
-/* The Database page's links keep their #222 (the glossary, the Explore
-   collections, the complete listing). */
-[dir="rtl"] .mwnf-standalone .mwnf-standalone-db a,
-[dir="rtl"] .mwnf-standalone .mwnf-standalone-db .islamicart-db-epm,
-[dir="rtl"] .mwnf-standalone .mwnf-standalone-db .islamicart-db-epm * {
-  color: #222;
-}
-
 /* Legacy's Arabic headings (style_inside_ar.css's .short_heading h3): 19px
    at 300 in #211A00, where the English ones are 400. */
 [dir="rtl"] .mwnf-standalone :is(

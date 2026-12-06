@@ -1,8 +1,9 @@
 import { languageLabels, mwnfLinks, offeredLanguages, removeEndingPoint, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
 import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
-import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
+import { StandaloneGlobalDatabaseSearch, StandaloneShell } from '@museumwnf/viewer-layout/standalone'
 import homeItems from './home-items.json'
 import { namesCountry } from './composables/sheet.js'
+import { databaseQuery, databaseScope } from './composables/search.js'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/legacy/SOURCES.json names where
@@ -51,12 +52,19 @@ export default {
   // must be kept in step if the site ever moves off GitHub Pages.
   site: {
     origin: 'https://museumwithnofrontiers.github.io/islamicart',
-    // The legacy host this site replaces: once islamicart.museumwnf.org
-    // points here, an old address opens the page it names, from viewer-core's
-    // fixed list of legacy addresses (`openLegacyAddress`, with the build's
-    // 404 page from vite.config.js), as Publications does. (Read from its
-    // address: a bare `a.b.c` string reads as a text key to the texts check.)
+  },
+
+  // The legacy host this site replaces: once islamicart.museumwnf.org points
+  // here, an old address (`/database_item.php?id=object;ISL;…`,
+  // `/pm_partner.php?id=…`) opens the page it names, from this site's own
+  // fixed list (src/legacyPaths.js, regenerated with
+  // scripts/legacy-paths.mjs; src/legacyAddresses.js, opened in main.js),
+  // with the build's 404 page from vite.config.js. Until then it does
+  // nothing. (Read from its address: a bare `a.b.c` string reads as a text
+  // key to the texts check.)
+  oldAddresses: {
     legacyHost: new URL('https://islamicart.museumwnf.org').host,
+    origin: 'https://museumwithnofrontiers.github.io/islamicart',
   },
 
   // All pages are website-specific views (below) — no generic entity pages.
@@ -277,9 +285,11 @@ export default {
       meta: meta('permanent-collection', 'items', 'countries', 'dynasties', 'partners', 'timeline_events'),
     },
     {
+      // The global database search, scoped to this site (composables/search.js).
       path: '/database',
       name: 'database',
-      component: () => import('./views/DatabaseSearch.vue'),
+      component: StandaloneGlobalDatabaseSearch,
+      props: () => ({ scope: databaseScope() }),
       meta: meta('database'),
     },
     {
@@ -300,10 +310,12 @@ export default {
       meta: { ...meta('timeline', 'items', 'timeline_events', 'countries'), bare: true },
     },
     {
+      // The former results page: an old search's address opens the global
+      // search with the same words, fields, dates, language and Explore option.
       path: '/database/results',
       name: 'database-results',
-      component: () => import('./views/DatabaseResults.vue'),
-      meta: meta('database', 'items', 'countries', 'dynasties', 'partners'),
+      redirect: (to) => ({ name: 'database', query: databaseQuery(to.query) }),
+      meta: meta('database'),
     },
     {
       path: '/timeline',
@@ -465,6 +477,14 @@ export const PROJECTS = {
 export const search = {
   defaultProjects: [PROJECTS.discover],
   optionalProjects: [PROJECTS.explore],
+}
+
+// The timeline entrance's country list (TimelineEntrance.vue): the countries
+// with events and Discover Islamic Art objects, as legacy's hcr_home.php
+// query listed them, and the ones it named outright (`OR hcr.country_id='fr'`).
+// A site setting, by ISO 639-3 country id.
+export const timeline = {
+  alwaysListedCountries: ['fra'],
 }
 
 // The partner entrance's two panels (PartnersEntrance.vue) each route to one

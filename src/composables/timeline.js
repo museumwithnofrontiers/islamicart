@@ -1,6 +1,7 @@
 import { CATALOGUE_PAGE_SIZE } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
 import { centuries, inScope, catalogueOrder, resultTile } from './catalogue.js'
+import { timeline } from '../dataset.config.js'
 
 // The Timeline, as legacy's hcr_home.php, hcr_result.php and hcr_gallery.php
 // read it, drawn by viewer-layout's standalone family (TimelineEntrance.vue,
@@ -77,8 +78,9 @@ export function eventRow(event, t) {
 }
 
 // The countries, by name in the page's language. The entrance lists those
-// with events and Discover Islamic Art objects, and France, as legacy's
-// query did; the results page every country with events.
+// with events and Discover Islamic Art objects, and those the site's settings
+// always list (France, as legacy's query did); the results page every country
+// with events.
 const byName = (list) => [...list].sort((a, b) => a.label.localeCompare(b.label))
 const eventCountries = () => new Set((timelineEvents.value ?? []).map((event) => event.country_id).filter(Boolean))
 
@@ -87,7 +89,9 @@ export function entranceCountries() {
     (items.value ?? []).filter((item) => item.type === 'object' && inScope(item, false)).map((item) => item.country_id),
   )
   return byName(
-    [...eventCountries()].filter((id) => withObjects.has(id) || id === 'fra').map((id) => ({ value: id, label: countryLabel(id) })),
+    [...eventCountries()]
+      .filter((id) => withObjects.has(id) || timeline.alwaysListedCountries.includes(id))
+      .map((id) => ({ value: id, label: countryLabel(id) })),
   )
 }
 

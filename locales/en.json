@@ -4,6 +4,7 @@
   "islamicart.db.criteria": "Enter your criteria:",
   "islamicart.db.date": "Date",
   "islamicart.db.epm": "Include *Explore Islamic Art Collections*",
+  "islamicart.db.epmOption": "Include <i>Explore Islamic Art Collections</i>",
   "islamicart.db.epmTooltip": "We continue to expand the Database through this project.",
   "islamicart.db.from": "From",
   "islamicart.db.go": "Go",

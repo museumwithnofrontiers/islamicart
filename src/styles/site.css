@@ -131,7 +131,3 @@ a:hover {
   .islamicart-eiac__list { margin: 0; }
   .islamicart-eiac__content { grid-template-columns: 1fr; }
 }
-/* The Database entrance's Explore Islamic Art Collections opt-in
-   (DatabaseSearch.vue, in StandaloneDatabaseForm's options row). */
-.islamicart-db-epm { cursor: pointer; }
-.islamicart-db-epm input { margin: 0; vertical-align: -1px; }

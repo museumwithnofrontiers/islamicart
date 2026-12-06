@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { byId, useCollectionTree } from '@museumwnf/viewer-core'
-import { inLanguage } from './exhibitions.js'
+import { withLanguageParam } from './exhibitions.js'
 
 // The Artistic Introduction tree: a purpose marker
 // ("artistic-introduction-root") whose one child is the section's real
@@ -26,10 +26,10 @@ const collectionById = byId('collections')
 export function artIntroHref(language, at = null) {
   const root = artIntroRoot.value
   if (!root) return null
-  if (!at) return inLanguage(collectionById.value.get(root.id)?.url, language)
+  if (!at) return withLanguageParam(collectionById.value.get(root.id)?.url, language)
   const theme = artIntroTree.children(root.id)[at.theme - 1]
   const page = theme ? artIntroTree.children(theme.id)[at.page - 1] : null
-  return inLanguage(page ? collectionById.value.get(page.id)?.url : null, language)
+  return withLanguageParam(page ? collectionById.value.get(page.id)?.url : null, language)
 }
 
 /** The 1-based position of `id` among its siblings, in the tree's order. */
