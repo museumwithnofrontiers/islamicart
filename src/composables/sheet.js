@@ -93,16 +93,33 @@ const objectFacts = [
 // item's rights line (`notice_b`, the package's `copyright`) closes both.
 const copyright = { key: 'copyright', label: 'islamicart.sheet.copyrightInformation', value: 'copyright' }
 
+// The description, or, when the record has none, its short text under the
+// same heading: legacy printed an Explore Islamic Art Collections record's
+// only text (description2, the package's `short_description` since decision
+// A1) as the Description. The "View Short Description" toggle follows the
+// `description` section, so with that section absent it is not drawn and the
+// text is not printed twice.
+const hasText = (value) => String(value ?? '').trim() !== ''
+const description = [
+  { key: 'description', label: 'islamicart.sheet.description', value: 'description' },
+  {
+    key: 'shortAsDescription',
+    label: 'islamicart.sheet.description',
+    value: 'short_description',
+    when: (c) => !hasText(c.text?.description),
+  },
+]
+
 const monumentSections = [
   { key: 'history', label: 'islamicart.sheet.history', value: 'history' },
-  { key: 'description', label: 'islamicart.sheet.description', value: 'description' },
+  ...description,
   { key: 'datation', label: 'islamicart.sheet.monumentDatationMethod', value: 'method_for_datation' },
   { key: 'bibliography', label: 'islamicart.sheet.bibliography', value: 'bibliography' },
   copyright,
 ]
 
 const objectSections = [
-  { key: 'description', label: 'islamicart.sheet.description', value: 'description' },
+  ...description,
   { key: 'datation', label: 'islamicart.sheet.datationMethod', value: 'method_for_datation' },
   { key: 'obtention', label: 'islamicart.sheet.obtentionMethod', value: 'obtention' },
   { key: 'provenanceMethod', label: 'islamicart.sheet.provenanceMethod', value: 'method_for_provenance' },
