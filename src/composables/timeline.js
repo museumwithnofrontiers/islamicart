@@ -28,13 +28,22 @@ export const EVENTS_PAGE_SIZE = 15
 
 const chosen = (value) => value !== undefined && value !== null && value !== '' && value !== 'none'
 
-/** The search a query stands for: the country (empty for all) and the period. */
+/**
+ * The search a query stands for: the country (empty for all) and the period,
+ * `from`/`to` in the address (ADR 009; the router reads legacy's `start` and
+ * `end` as those).
+ */
 export function timelineQuery(query) {
   return {
     country: query.country === 'all' ? '' : query.country ?? '',
-    start: query.start ?? query.begin ?? 'none',
-    end: query.end ?? 'none',
+    start: query.from ?? 'none',
+    end: query.to ?? 'none',
   }
+}
+
+/** The address's query for a search: the period under its names. */
+export function timelineRouteQuery({ country, start, end }) {
+  return { country, from: String(start), to: String(end) }
 }
 
 export function timelineSearch(raw) {
@@ -166,7 +175,7 @@ export function hasEvents(country) {
 // item's own country and dates; a chosen century runs a hundred years.
 export function itemTimelineSearch(item, query) {
   const country = query.country || item?.country_id || ''
-  if (chosen(query.start)) return { country, start: Number(query.start), end: Number(query.start) + 100 }
+  if (chosen(query.from)) return { country, start: Number(query.from), end: Number(query.from) + 100 }
   return { country, start: Number(item?.start_date) || 0, end: Number(item?.end_date) || 0 }
 }
 

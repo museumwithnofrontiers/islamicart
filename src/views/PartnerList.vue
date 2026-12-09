@@ -14,7 +14,7 @@ import { partnerListGroups } from '../composables/partner.js'
 
 const props = defineProps({ type: { type: String, required: true } })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { partnerLabel } = useData()
 
 const museums = computed(() => props.type === 'museum')
@@ -22,7 +22,7 @@ const museums = computed(() => props.type === 'museum')
 const partnerLink = (partner) => ({
   id: partner.id,
   label: partnerLabel(partner.id),
-  to: { name: 'partner', params: { id: partner.id }, query: { lang: locale.value } },
+  to: { name: 'partner', params: { id: partner.id } },
 })
 const groups = computed(() =>
   partnerListGroups(props.type).map((group) => ({
@@ -32,13 +32,13 @@ const groups = computed(() =>
   })),
 )
 
-const list = (type, project) => ({ name: 'partners-results', query: { type, project, lang: locale.value } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
 const back = computed(() => [
   { label: t('islamicart.pcr.back'), history: true },
   museums.value
     ? { label: t('islamicart.pmi.otherPartners'), to: list('institution', PROJECTS.discover) }
     : { label: t('islamicart.pmi.partnerMuseums'), to: list('museum', PROJECTS.discover) },
-  { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors', query: { lang: locale.value } } },
+  { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors' } },
 ])
 const heads = computed(() =>
   museums.value ? [t('islamicart.pl.partnerMuseums'), t('islamicart.pl.associatedMuseums')] : [t('islamicart.pmi.otherPartners')],

@@ -52,24 +52,28 @@ function count(matching) {
 }
 
 // What a list shows as picked: the filter, or for a date the window's.
-const isDate = (key) => key === 'begin' || key === 'end'
-const picked = (filters, key) => (isDate(key) ? dateWindow(filters)?.[key] ?? '' : filters[key] || '')
+// The period is `from`/`to` in the address (ADR 009); the window, its bounds.
+const isDate = (key) => key === 'from' || key === 'to'
+const bound = (key) => (key === 'from' ? 'begin' : 'end')
+const picked = (filters, key) => (isDate(key) ? dateWindow(filters)?.[bound(key)] ?? '' : filters[key] || '')
 
 // Legacy's lists replaced the selection: a country or a dynasty alone, or
 // both dates together; a start after the end is not taken.
 function choose(event, apply, filters, key) {
   const value = event.target.value
-  const next = { country: '', dynasty: '', partner: '', begin: '', end: '' }
-  if (isDate(key) && value) Object.assign(next, dateWindow({ begin: filters.begin, end: filters.end, [key]: value }))
-  else next[key] = value
-  if (!value || Number(next.begin) > Number(next.end)) {
+  const next = { country: '', dynasty: '', partner: '', from: '', to: '' }
+  if (isDate(key) && value) {
+    const window = dateWindow({ from: filters.from, to: filters.to, [key]: value })
+    Object.assign(next, { from: window.begin, to: window.end })
+  } else next[key] = value
+  if (!value || Number(next.from) > Number(next.to)) {
     event.target.value = picked(filters, key)
     return
   }
   apply(next)
 }
 
-const timelineLink = (country) => ({ name: 'timeline-results', query: { country, lang: locale.value } })
+const timelineLink = (country) => ({ name: 'timeline-results', query: { country } })
 </script>
 
 <template>
@@ -77,7 +81,7 @@ const timelineLink = (country) => ({ name: 'timeline-results', query: { country,
     <template #before="{ filters, matching }">
       <p class="mwnf-standalone-item__back mwnf-standalone-pcr__back">
         <button type="button" class="mwnf-standalone-item__back-link" @click="$router.back()">{{ t('islamicart.pcr.back') }}</button>
-        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'permanent-collection', query: { lang: locale } }">{{ t('islamicart.pcr.startPage') }}</RouterLink>
+        <RouterLink class="mwnf-standalone-item__back-link" :to="{ name: 'permanent-collection' }">{{ t('islamicart.pcr.startPage') }}</RouterLink>
       </p>
       <h3 class="mwnf-standalone-pcr__heading">
         {{ t('islamicart.pcr.title') }}<template v-for="part in selection(filters)" :key="part"> | <b>{{ part }}</b></template>
@@ -107,13 +111,13 @@ const timelineLink = (country) => ({ name: 'timeline-results', query: { country,
         </p>
         <p class="mwnf-standalone-pcr__dates">
           <span class="mwnf-standalone-pcr__date">
-            <select :value="picked(filters, 'begin')" @change="choose($event, apply, filters, 'begin')">
+            <select :value="picked(filters, 'from')" @change="choose($event, apply, filters, 'from')">
               <option value="">{{ t('islamicart.pc.startDate') }}</option>
               <option v-for="c in centuries" :key="c" :value="String(c)">{{ ad(c) }}</option>
             </select>
           </span>
           <span class="mwnf-standalone-pcr__date">
-            <select :value="picked(filters, 'end')" @change="choose($event, apply, filters, 'end')">
+            <select :value="picked(filters, 'to')" @change="choose($event, apply, filters, 'to')">
               <option value="">{{ t('islamicart.pc.endDate') }}</option>
               <option v-for="c in centuries" :key="c" :value="String(c + 100)">{{ ad(c + 100) }}</option>
             </select>

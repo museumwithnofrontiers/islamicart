@@ -5,7 +5,7 @@ import { useI18n } from '@museumwnf/viewer-core'
 import { CatalogueResultsView } from '@museumwnf/viewer-layout/views'
 import { StandalonePagination, StandaloneResultsGrid } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
-import { gallerySpec, timelineQuery, timelineSearch, yearLabel } from '../composables/timeline.js'
+import { gallerySpec, timelineQuery, timelineRouteQuery, timelineSearch, yearLabel } from '../composables/timeline.js'
 
 // The Timeline gallery as legacy's hcr_gallery.php, the standalone family's
 // results page (viewer-layout's `mwnf-standalone-pcr`, as the partner's
@@ -30,9 +30,9 @@ const title = computed(() => [
 
 const back = computed(() => [
   { label: t('islamicart.tl.back'), history: true },
-  { label: t('islamicart.tl.startPage'), to: { name: 'timeline', query: { lang: route.query.lang } } },
+  { label: t('islamicart.tl.startPage'), to: { name: 'timeline' } },
 ])
-const results = computed(() => ({ name: 'timeline-results', query: { ...timelineQuery(route.query), lang: route.query.lang } }))
+const results = computed(() => ({ name: 'timeline-results', query: timelineRouteQuery(timelineQuery(route.query)) }))
 </script>
 
 <template>

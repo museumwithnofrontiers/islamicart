@@ -5,8 +5,7 @@ import { useI18n } from '@museumwnf/viewer-core'
 import { StandaloneTimelineResults } from '@museumwnf/viewer-layout/standalone'
 import {
   EVENTS_PAGE_SIZE, dateOptions, eventRow, findEvents, galleryItems, resultCountries, searchLine, timelineQuery, timelineSearch,
-  wordFile, wordLine,
-} from '../composables/timeline.js'
+  wordFile, wordLine, timelineRouteQuery } from '../composables/timeline.js'
 
 // The Timeline results as legacy's hcr_result.php, the standalone family's
 // (viewer-layout's `StandaloneTimelineResults`): the band with the search in
@@ -54,7 +53,7 @@ function change({ key, value }) {
     window.alert(message)
     return
   }
-  router.push({ name: 'timeline-results', query: { ...next, lang: route.query.lang } })
+  router.push({ name: 'timeline-results', query: timelineRouteQuery(next) })
 }
 function navigate(to) {
   router.push({ name: 'timeline-results', query: { ...route.query, page: String(to) } })
@@ -67,7 +66,7 @@ const related = computed(() =>
         gallery: {
           label: t('islamicart.tl.seeGallery'),
           title: t('islamicart.tl.galleryTooltip'),
-          to: { name: 'timeline-gallery', query: { ...query.value, lang: route.query.lang } },
+          to: { name: 'timeline-gallery', query: timelineRouteQuery(query.value) },
         },
       }
     : null,
@@ -82,7 +81,7 @@ const download = computed(() => ({
 }))
 const back = computed(() => [
   { label: t('islamicart.tl.back'), history: true },
-  { label: t('islamicart.tl.startPage'), to: { name: 'timeline', query: { lang: route.query.lang } } },
+  { label: t('islamicart.tl.startPage'), to: { name: 'timeline' } },
 ])
 </script>
 

@@ -1,4 +1,4 @@
-import { byId, useCollectionTree } from '@museumwnf/viewer-core'
+import { buildAddress, byId, parseSiteAddress, useCollectionTree } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
 
 // The Exhibitions tree — exhibitions-root → exhibition → theme → page. Each
@@ -16,10 +16,14 @@ export const exhibitionsTree = useCollectionTree({ purpose: 'exhibitions-root', 
 
 const collectionById = byId('collections')
 
-/** A mini-site address in the page language (the mini-site reads `?lang=`). Null without one. */
+/**
+ * A mini-site address in the page language, its first segment (ADR 009), built
+ * by viewer-core's builder from the package's address. Null without one.
+ */
 export function withLanguageParam(url, language) {
   if (!url) return null
-  return language ? `${url}?lang=${encodeURIComponent(language)}` : url
+  const address = parseSiteAddress(url)
+  return buildAddress({ base: address?.base ?? url, path: address?.path ?? '/', lang: language || address?.lang || null })
 }
 
 /**

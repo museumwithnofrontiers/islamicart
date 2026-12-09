@@ -47,9 +47,10 @@ const heading = computed(() =>
 const events = computed(() => findEvents(search.value).map((event) => eventRow(event, t)))
 
 function change({ key, value }) {
-  const query = { ...route.query, [key]: value }
+  // The window's century is `from` in the address (ADR 009).
+  const query = { ...route.query, [key === 'start' ? 'from' : key]: value }
   // Legacy's form sent the time range with the country: a new country keeps the period shown.
-  if (key === 'country') query.start = String(search.value.start)
+  if (key === 'country') query.from = String(search.value.start)
   router.replace({ query })
 }
 </script>

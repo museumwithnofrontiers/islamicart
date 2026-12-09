@@ -75,11 +75,11 @@ export const centuries = computed(() => {
  * Null when neither is set.
  */
 export function dateWindow(filters) {
-  if (!filters.begin && !filters.end) return null
+  if (!filters.from && !filters.to) return null
   const list = centuries.value
   return {
-    begin: filters.begin || String(list[0] ?? ''),
-    end: filters.end || String(list.length ? list[list.length - 1] + 100 : ''),
+    begin: filters.from || String(list[0] ?? ''),
+    end: filters.to || String(list.length ? list[list.length - 1] + 100 : ''),
   }
 }
 
@@ -132,7 +132,7 @@ export function resultTile(item, { tr, renderInline }) {
 
 export const permanentCollectionResultsSpec = {
   entity: 'items',
-  keys: ['country', 'dynasty', 'partner', 'begin', 'end'],
+  keys: ['country', 'dynasty', 'partner', 'from', 'to'],
   facets: FACETS,
   facetScope: 'all',
   scope: (item) => inScope(item, true),

@@ -47,7 +47,7 @@ describe('old search addresses (S1)', () => {
   it("maps legacy database_results.php's form keys onto the global search's", () => {
     expect(
       legacyRoute(`${HOST}/database_results.php?keyword1=bowl&field1=keyword&keyword2=Cairo&field2=location&cond2=or&date_from=901&date_to=1200&searchlanguage=se&exp=on`, LEGACY_PATHS),
-    ).toBe('/database?q=bowl&in=keyword&q2=Cairo&in2=location&op2=OR&since=901&until=1200&searchlang=sv&opt=epm')
+    ).toBe('/database?q=bowl&in=keyword&q2=Cairo&in2=location&op2=OR&from=901&to=1200&searchlang=sv&opt=epm')
     expect(legacyRoute(`${HOST}/database.php`, LEGACY_PATHS)).toBe('/database')
   })
 })

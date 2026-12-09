@@ -52,7 +52,7 @@ const rows = computed(() => events.value
 
 const allEvents = computed(() => {
   const d = dynasty.value
-  return d ? { name: 'timeline-results', query: { country: 'all', begin: String(d.from_ad), end: String(d.to_ad) } } : null
+  return d ? { name: 'timeline-results', query: { country: 'all', from: String(d.from_ad), to: String(d.to_ad) } } : null
 })
 const allEventsHref = computed(() => (allEvents.value ? router.resolve(allEvents.value).href : ''))
 
