@@ -24,7 +24,7 @@ const mountSite = (hash) => mountOn(config, messages, hash)
 // ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
 // reference, `<slug>-<short id>`.
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(-8)}${escape(rest)}$`)
 
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
@@ -709,7 +709,7 @@ describe('website smoke test', () => {
     const id = section === 'dynasty' ? dynasties[0].id : collections.find((c) => c.parent_id === root.id).id
     const { app, router } = await mountSite(`#/${section === 'dynasty' ? 'dynasties' : 'exhibitions'}/${id}${rest}`)
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
-    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${rest}$`))
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/${section}/[a-z0-9-]*-?${id.slice(-8)}${rest}$`))
     app.unmount()
   }, 30000)
 
@@ -720,7 +720,7 @@ describe('website smoke test', () => {
     const theme = collections.find((c) => c.parent_id === exhibition.id)
     const { app, router } = await mountSite(`#/exhibitions/${exhibition.id}/theme/${theme.id}`)
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('exhibition-theme'), { timeout: 20000 })
-    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(0, 8)}/theme/[a-z0-9-]*-?${theme.id.slice(0, 8)}$`))
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(-8)}/theme/[a-z0-9-]*-?${theme.id.slice(-8)}$`))
     app.unmount()
   }, 30000)
 
