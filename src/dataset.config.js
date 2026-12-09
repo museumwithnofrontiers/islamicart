@@ -70,6 +70,8 @@ export default {
   // All pages are website-specific views (below) — no generic entity pages.
   features: {
     entities: [],
+    // "Add to My Collection" under the item sheet's pictures (inventory-app #2427).
+    myCollection: true,
   },
 
   languages,
