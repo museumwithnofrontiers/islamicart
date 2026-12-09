@@ -695,6 +695,35 @@ describe('website smoke test', () => {
     expect(config.legacyRoutes).toEqual([])
   })
 
+  // ADR 009: 3.x's dynasty and exhibition addresses redirect to the new
+  // ones, which name the record by its reference.
+  it.each([
+    ['/dynasties/:id', '', 'dynasty', 'dynasty'],
+    ['/dynasties/:id/objects', '/objects', 'dynasty-related', 'dynasty'],
+    ['/dynasties/:id/timeline', '/timeline', 'dynasty-timeline', 'dynasty'],
+    ['/exhibitions/:id', '', 'exhibition', 'exhibition'],
+    ['/exhibitions/:id/introduction', '/introduction', 'exhibition-introduction', 'exhibition'],
+  ])('redirects the old address %s', async (_, rest, name, section) => {
+    const [dynasties, collections] = await loadEntities(['dynasties', 'collections'])
+    const root = collections.find((c) => c.purpose === 'exhibitions-root')
+    const id = section === 'dynasty' ? dynasties[0].id : collections.find((c) => c.parent_id === root.id).id
+    const { app, router } = await mountSite(`#/${section === 'dynasty' ? 'dynasties' : 'exhibitions'}/${id}${rest}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${rest}$`))
+    app.unmount()
+  }, 30000)
+
+  it('redirects an old exhibition theme address', async () => {
+    const [collections] = await loadEntities(['collections'])
+    const root = collections.find((c) => c.purpose === 'exhibitions-root')
+    const exhibition = collections.find((c) => c.parent_id === root.id && collections.some((t) => t.parent_id === c.id))
+    const theme = collections.find((c) => c.parent_id === exhibition.id)
+    const { app, router } = await mountSite(`#/exhibitions/${exhibition.id}/theme/${theme.id}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('exhibition-theme'), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(0, 8)}/theme/[a-z0-9-]*-?${theme.id.slice(0, 8)}$`))
+    app.unmount()
+  }, 30000)
+
   it('declares the entities every route reads', () => {
     // A view that renders records against `null` is the failure this prevents:
     // the router loads what a route names before the view is created.

@@ -36,12 +36,13 @@ const languages = offeredLanguages({ declared: SITE_LANGUAGES })
 // is called with none.
 const meta = sectionMeta()
 
-// ADR 009: the records a route names, and the entity each is found in. The
-// exhibitions' and the Artistic Introduction's addresses only lead to their
-// mini-sites now, from old links: they keep the full UUID.
+// ADR 009: the records a route names, and the entity each is found in. A
+// collection is named by its title.
 const ITEM_REF = { id: 'items' }
 const PARTNER_REF = { id: 'partners' }
 const DYNASTY_REF = { id: 'dynasties' }
+const COLLECTION = { entity: 'collections', name: 'title' }
+const EXHIBITION_REFS = { exhibitionId: COLLECTION, themeId: COLLECTION }
 
 // An address ADR 009 renamed: shared and bookmarked, it redirects, with its
 // parameters and query.
@@ -420,7 +421,7 @@ export default {
       name: 'artistic-introduction-theme',
       component: () => import('./views/ArtIntroMoved.vue'),
       props: true,
-      meta: meta('artistic-introduction', 'collections'),
+      meta: { ...meta('artistic-introduction', 'collections'), refs: { themeId: COLLECTION } },
     },
     {
       // The Virtual Exhibitions' landing page (exhibitions/ISL/index.php) had
@@ -433,26 +434,30 @@ export default {
     // Each exhibition is a website of its own now (the package's collection `url`): the
     // addresses this site gave its pages lead there.
     {
-      path: '/exhibitions/:exhibitionId',
+      path: '/exhibition/:exhibitionId',
       name: 'exhibition',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/introduction',
+      path: '/exhibition/:exhibitionId/introduction',
       name: 'exhibition-introduction',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/theme/:themeId',
+      path: '/exhibition/:exhibitionId/theme/:themeId',
       name: 'exhibition-theme',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
+    // 3.x's exhibition addresses.
+    renamed('/exhibitions/:exhibitionId', 'exhibition'),
+    renamed('/exhibitions/:exhibitionId/introduction', 'exhibition-introduction'),
+    renamed('/exhibitions/:exhibitionId/theme/:themeId', 'exhibition-theme'),
     {
       // The item sheet is reached from both the curated Permanent Collection
       // and the free-text Database search, but it renders the same record
