@@ -26,12 +26,12 @@ const dynasties = computed(() => byLabel(options.value.dynasty))
 const ad = (year) => `${year} ${t('islamicart.pc.ad')}`
 
 function open(key, value) {
-  if (value) router.push({ name: 'permanent-collection-results', query: { [key]: String(value), lang: locale.value } })
+  if (value) router.push({ name: 'permanent-collection-results', query: { [key]: String(value) } })
 }
 
 // Legacy's Partners list led to its partner list.
 function openPartners(value) {
-  if (value === 'ISL') router.push({ name: 'partners', query: { lang: locale.value } })
+  if (value === 'ISL') router.push({ name: 'partners' })
 }
 </script>
 
@@ -59,13 +59,13 @@ function openPartners(value) {
         </select>
       </p>
       <p>
-        <select @change="open('begin', $event.target.value)">
+        <select @change="open('from', $event.target.value)">
           <option value="">{{ t('islamicart.pc.startDate') }}</option>
           <option v-for="c in centuries" :key="c" :value="c">{{ ad(c) }}</option>
         </select>
       </p>
       <p>
-        <select @change="open('end', $event.target.value)">
+        <select @change="open('to', $event.target.value)">
           <option value="">{{ t('islamicart.pc.endDate') }}</option>
           <option v-for="c in centuries" :key="c" :value="c + 100">{{ ad(c + 100) }}</option>
         </select>

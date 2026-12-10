@@ -1,5 +1,5 @@
 import { languageLabels, mwnfLinks, offeredLanguages, removeEndingPoint, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
-import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
+import { DATABASE_QUERY_REFS, mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
 import homeItems from './home-items.json'
 import { namesCountry } from './composables/sheet.js'
@@ -35,6 +35,18 @@ const languages = offeredLanguages({ declared: SITE_LANGUAGES })
 // chrome entities every page loads regardless of section, so `sectionMeta()`
 // is called with none.
 const meta = sectionMeta()
+
+// ADR 009: the records a route names, and the entity each is found in. A
+// collection is named by its title.
+const ITEM_REF = { id: 'items' }
+const PARTNER_REF = { id: 'partners' }
+const DYNASTY_REF = { id: 'dynasties' }
+const COLLECTION = { entity: 'collections', name: 'title' }
+const EXHIBITION_REFS = { exhibitionId: COLLECTION, themeId: COLLECTION }
+
+// An address ADR 009 renamed: shared and bookmarked, it redirects, with its
+// parameters and query.
+const renamed = (path, name) => ({ path, redirect: (to) => ({ name, params: to.params, query: to.query, hash: to.hash }) })
 
 export default {
   // The dataset package this website renders. Must match the alias in
@@ -210,8 +222,9 @@ export default {
     },
   },
 
-  // The route map: every route named, kebab-case sections, the package id in
-  // the path, and the page and every filter in the query. Each route declares
+  // The route map (inventory-app ADR 009): every route named, a record by
+  // its reference (`meta.refs`: `<slug>-<short id>`; the router finds it and
+  // hands the view its full UUID), the page and every filter in the query. Each route declares
   // the entities its view reads, so the router loads them before the view is
   // created and no page renders against records that are not there yet.
   //
@@ -242,27 +255,31 @@ export default {
       meta: { ...meta('dynasties', 'dynasties'), bare: true },
     },
     {
-      path: '/dynasties/:id',
+      path: '/dynasty/:id',
       name: 'dynasty',
       component: () => import('./views/DynastyProfile.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('dynasties', 'dynasties', 'items', 'collections', 'glossary'), bare: true },
+      meta: { ...meta('dynasties', 'dynasties', 'items', 'collections', 'glossary'), bare: true, refs: DYNASTY_REF },
     },
     {
-      path: '/dynasties/:id/:kind(objects|monuments)',
+      path: '/dynasty/:id/:kind(objects|monuments)',
       name: 'dynasty-related',
       component: () => import('./views/DynastyRelated.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id), kind: route.params.kind }),
-      meta: { ...meta('dynasties', 'dynasties', 'items', 'countries', 'partners'), bare: true },
+      meta: { ...meta('dynasties', 'dynasties', 'items', 'countries', 'partners'), bare: true, refs: DYNASTY_REF },
     },
     {
       // The client's own timeline for a dynasty: every event of its years.
-      path: '/dynasties/:id/timeline',
+      path: '/dynasty/:id/timeline',
       name: 'dynasty-timeline',
       component: () => import('./views/DynastyTimeline.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('dynasties', 'dynasties', 'timeline_events', 'countries'), bare: true },
+      meta: { ...meta('dynasties', 'dynasties', 'timeline_events', 'countries'), bare: true, refs: DYNASTY_REF },
     },
+    // 3.x's dynasty addresses.
+    renamed('/dynasties/:id', 'dynasty'),
+    renamed('/dynasties/:id/:kind(objects|monuments)', 'dynasty-related'),
+    renamed('/dynasties/:id/timeline', 'dynasty-timeline'),
     {
       // recommendedlinks.php: its groups of links, in English as legacy
       // printed them in every language.
@@ -292,7 +309,7 @@ export default {
       path: '/database',
       name: 'database',
       component: () => import('./views/Database.vue'),
-      meta: meta('database', 'items'),
+      meta: { ...meta('database', 'items'), queryRefs: DATABASE_QUERY_REFS },
     },
     {
       // glossarysearch.php: the Glossary & Spelling window the Database
@@ -309,7 +326,7 @@ export default {
       name: 'item-timeline',
       component: () => import('./views/ItemTimeline.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('timeline', 'items', 'timeline_events', 'countries'), bare: true },
+      meta: { ...meta('timeline', 'items', 'timeline_events', 'countries'), bare: true, refs: ITEM_REF },
     },
     {
       // The former results page: an old search's address opens the global
@@ -357,7 +374,7 @@ export default {
       // own band; the links that name the project still reach it.
       beforeEnter: (to) =>
         to.query.project === PROJECTS.explore
-          ? { name: 'partners-explore', query: { type: to.query.type, lang: to.query.lang } }
+          ? { name: 'partners-explore', query: { type: to.query.type } }
           : true,
     },
     {
@@ -380,7 +397,7 @@ export default {
       name: 'partner',
       component: () => import('./views/PartnerDetail.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('partners', 'partners', 'items', 'countries'),
+      meta: { ...meta('partners', 'partners', 'items', 'countries'), refs: PARTNER_REF },
     },
     {
       // pm_museum_items.php / pm_institution_items.php: the partner's
@@ -389,7 +406,7 @@ export default {
       name: 'partner-items',
       component: () => import('./views/PartnerItems.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('partners', 'partners', 'items', 'countries'),
+      meta: { ...meta('partners', 'partners', 'items', 'countries'), refs: PARTNER_REF },
     },
     // The Artistic Introduction is a website of its own now
     // (the package's collection `url`): the addresses this site gave its pages lead there.
@@ -404,7 +421,7 @@ export default {
       name: 'artistic-introduction-theme',
       component: () => import('./views/ArtIntroMoved.vue'),
       props: true,
-      meta: meta('artistic-introduction', 'collections'),
+      meta: { ...meta('artistic-introduction', 'collections'), refs: { themeId: COLLECTION } },
     },
     {
       // The Virtual Exhibitions' landing page (exhibitions/ISL/index.php) had
@@ -417,26 +434,30 @@ export default {
     // Each exhibition is a website of its own now (the package's collection `url`): the
     // addresses this site gave its pages lead there.
     {
-      path: '/exhibitions/:exhibitionId',
+      path: '/exhibition/:exhibitionId',
       name: 'exhibition',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/introduction',
+      path: '/exhibition/:exhibitionId/introduction',
       name: 'exhibition-introduction',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/theme/:themeId',
+      path: '/exhibition/:exhibitionId/theme/:themeId',
       name: 'exhibition-theme',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', 'collections'),
+      meta: { ...meta('exhibitions', 'collections'), refs: EXHIBITION_REFS },
     },
+    // 3.x's exhibition addresses.
+    renamed('/exhibitions/:exhibitionId', 'exhibition'),
+    renamed('/exhibitions/:exhibitionId/introduction', 'exhibition-introduction'),
+    renamed('/exhibitions/:exhibitionId/theme/:themeId', 'exhibition-theme'),
     {
       // The item sheet is reached from both the curated Permanent Collection
       // and the free-text Database search, but it renders the same record
@@ -447,7 +468,7 @@ export default {
       component: () => import('./views/ItemDetail.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
       // 'timeline_events' decides whether the sheet offers the item's timeline.
-      meta: meta('database', 'items', 'dynasties', 'collections', 'partners', 'countries', 'timeline_events'),
+      meta: { ...meta('database', 'items', 'dynasties', 'collections', 'partners', 'countries', 'timeline_events'), refs: ITEM_REF },
     },
   ],
 

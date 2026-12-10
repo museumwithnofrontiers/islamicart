@@ -16,7 +16,7 @@ import { exploreOnly, partnerItemsSpec } from '../composables/partner.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { countryLabel, partnerById, tr } = useData()
 
 const partner = computed(() => partnerById.value.get(props.id) ?? null)
@@ -29,14 +29,14 @@ const place = computed(() =>
     .join(', '),
 )
 
-const list = (type, project) => ({ name: 'partners-results', query: { type, project, lang: locale.value } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
 // Legacy's links back, for the list the partner is reached from. Explore's
 // per-country list is not built yet: its link waits for it.
 const backLinks = computed(() =>
   exploreOnly(partner.value)
     ? [{ label: t('islamicart.pmi.allCountries'), to: list('museum', PROJECTS.explore) }]
     : [
-        { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors', query: { lang: locale.value } } },
+        { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors' } },
         { label: t('islamicart.pmi.partnerMuseums'), to: list('museum', PROJECTS.discover) },
         { label: t('islamicart.pmi.otherPartners'), to: list('institution', PROJECTS.discover) },
       ],
@@ -69,7 +69,7 @@ const backLinks = computed(() =>
 
     <template #aside>
       <div class="mwnf-standalone-pcr__related">
-        <p><RouterLink :to="{ name: 'partner', params: { id }, query: { lang: locale } }">{{ t('islamicart.pmi.profile') }}</RouterLink></p>
+        <p><RouterLink :to="{ name: 'partner', params: { id } }">{{ t('islamicart.pmi.profile') }}</RouterLink></p>
       </div>
     </template>
 

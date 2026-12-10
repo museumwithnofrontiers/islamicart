@@ -21,6 +21,11 @@ const messages = mergeMessages(sharedTexts, ownLocales)
 // same mount itself.
 const mountSite = (hash) => mountOn(config, messages, hash)
 
+// ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
+// reference, `<slug>-<short id>`.
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(-8)}${escape(rest)}$`)
+
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
     const { app, host } = await mountSite()
@@ -82,11 +87,6 @@ describe('website smoke test', () => {
   // Explore Islamic Art Collections records together. The tile count alone
   // would not show this — a page holds twenty regardless — so this reads the
   // heading's "[N Objects, M Monuments]" against the package.
-  // The database results' count, legacy's "Results of your search | 431 records".
-  function summaryTotal(host) {
-    return Number(host.querySelector('.mwnf-standalone-pcr__heading').textContent.match(/\| (\d+)/)[1])
-  }
-
   function headingTotal(host) {
     const [, objects = '0', monuments = '0'] = host.querySelector('.mwnf-standalone-pcr__count').textContent
       .match(/\[(?:(\d+) Objects)?(?:, )?(?:(\d+) Monuments)?\]/) ?? []
@@ -164,7 +164,7 @@ describe('website smoke test', () => {
     end.dispatchEvent(new Event('change'))
     host.querySelector('form.mwnf-standalone-tle').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('timeline-results'), { timeout: 20000 })
-    expect(router.currentRoute.value.query).toMatchObject({ country: 'egy', start: '1000', end: '1200' })
+    expect(router.currentRoute.value.query).toMatchObject({ country: 'egy', from: '1000', to: '1200' })
     app.unmount()
   }, 30000)
 
@@ -173,7 +173,7 @@ describe('website smoke test', () => {
   // order of their first year, "See Gallery" while the period has records,
   // and the downloads.
   it("renders the Timeline results as legacy's hcr_result.php", async () => {
-    const { app, host } = await mountSite('#/timeline/results?country=egy&start=1000&end=1200&lang=en')
+    const { app, host } = await mountSite('#/en/timeline/results?country=egy&from=1000&to=1200')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-tlr__row')).not.toBeNull(), { timeout: 20000 })
     expect(host.querySelector('.mwnf-standalone-tlr__summary').textContent).toBe('Timeline | 1000 A.D. to 1200 A.D. | EGYPT')
     const dates = [...host.querySelectorAll('.mwnf-standalone-tlr__date span')].map((s) => s.textContent)
@@ -182,7 +182,7 @@ describe('website smoke test', () => {
     expect(host.querySelector('.mwnf-standalone-tlr__content div').textContent).toContain('Badr Al-Jamali')
     const related = [...host.querySelectorAll('.mwnf-standalone-tlr__related a')]
     expect(related.map((a) => a.textContent)).toEqual(['See Gallery', 'As PDF (including images)', 'As Word (text only)'])
-    expect(related[0].getAttribute('href')).toContain('#/timeline/gallery?country=egy&start=1000&end=1200')
+    expect(related[0].getAttribute('href')).toContain('#/en/timeline/gallery?country=egy&from=1000&to=1200')
     app.unmount()
 
     // No Discover Islamic Art record falls in the period: no "See Gallery".
@@ -204,7 +204,7 @@ describe('website smoke test', () => {
     await vi.waitFor(() => expect(sheet.host.querySelector('.islamicart-timeline-link a')).not.toBeNull(), { timeout: 20000 })
     const link = sheet.host.querySelector('.islamicart-timeline-link a')
     expect(link.textContent).toBe(ownTexts['islamicart.item.timeline'])
-    expect(link.getAttribute('href')).toContain(`#/item/${sword}/timeline`)
+    expect(link.getAttribute('href')).toMatch(refHref('item', sword, '/timeline'))
     sheet.app.unmount()
 
     const { app, host, router } = await mountSite(`#/item/${sword}/timeline?lang=en`)
@@ -216,7 +216,7 @@ describe('website smoke test', () => {
     const range = host.querySelectorAll('.mwnf-standalone-hcr select')[1]
     range.value = '1600'
     range.dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(router.currentRoute.value.query.start).toBe('1600'))
+    await vi.waitFor(() => expect(router.currentRoute.value.query.from).toBe('1600'))
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-hcr__main h3').textContent).toBe('Egypt - 1600 - 1700 A.D.'))
     expect([...host.querySelectorAll('.mwnf-standalone-hcr__event b')].map((b) => b.textContent)).toEqual(['1603 A.D.', '1620 A.D.'])
     app.unmount()
@@ -232,7 +232,7 @@ describe('website smoke test', () => {
       .toBe('Timeline | 1000 A.D. to 1200 A.D. | Egypt | Gallery')
     const seeTimeline = host.querySelector('.mwnf-standalone-pcr__related a')
     expect(seeTimeline.textContent.replace(/\s+/g, ' ').trim()).toBe('See Timeline Egypt')
-    expect(seeTimeline.getAttribute('href')).toContain('#/timeline/results?country=egy&start=1000&end=1200')
+    expect(seeTimeline.getAttribute('href')).toContain('#/en/timeline/results?country=egy&from=1000&to=1200')
     app.unmount()
   }, 30000)
 
@@ -256,7 +256,7 @@ describe('website smoke test', () => {
     const { app, router } = await mountSite('#/database/results?q=bowl&field=keyword&q2=Cairo&field2=location&op2=OR&epm=1&searchlanguage=fr&lang=en')
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database'), { timeout: 20000 })
     expect(router.currentRoute.value.query).toEqual({
-      q: 'bowl', in: 'keyword', q2: 'Cairo', in2: 'location', op2: 'OR', searchlang: 'fr', opt: 'epm', lang: 'en',
+      q: 'bowl', in: 'keyword', q2: 'Cairo', in2: 'location', op2: 'OR', searchlang: 'fr', opt: 'epm',
     })
     app.unmount()
   }, 30000)
@@ -314,7 +314,7 @@ describe('website smoke test', () => {
     await vi.waitFor(() => expect(host.querySelector('.mwnf-partner-panel--summary')).not.toBeNull(), { timeout: 20000 })
     const summary = host.querySelector('.mwnf-partner-panel--summary')
     expect(summary.textContent).toContain(`About ${partnerTexts[object.partner_id].name}`)
-    expect(summary.querySelector('a').getAttribute('href')).toBe(`#/partner/${object.partner_id}`)
+    expect(summary.querySelector('a').getAttribute('href')).toMatch(refHref('partner', object.partner_id))
     // The holder text itself stays, before the summary.
     expect(host.textContent).toContain(itemTexts[object.id].holder.trim().slice(0, 20))
     app.unmount()
@@ -362,7 +362,7 @@ describe('website smoke test', () => {
     // rides along after the path, so this checks the origin and the item's
     // own route rather than the address as a whole.
     expect(creditLink.textContent.startsWith(config.site.origin)).toBe(true)
-    expect(creditLink.textContent).toContain(`#/item/${encodeURIComponent(object.id)}`)
+    expect(creditLink.textContent).toMatch(refHref('item', object.id))
 
     app.unmount()
   }, 60000)
@@ -496,7 +496,7 @@ describe('website smoke test', () => {
     expect(links(rows[0]).map((a) => a.textContent.trim())).toEqual(['Partner Museums', 'Other Partners', 'Sponsors', 'Credits'])
     expect(links(rows[0])[0].getAttribute('href')).toContain(`project=${PROJECTS.discover}`)
     expect(links(rows[1]).map((a) => a.textContent.trim())).toEqual(['Partners'])
-    expect(links(rows[1])[0].getAttribute('href')).toContain('#/partners/explore')
+    expect(links(rows[1])[0].getAttribute('href')).toContain('#/en/partners/explore')
     expect(rows.map((row) => row.querySelector('.mwnf-standalone-pe__about').textContent.trim())).toEqual(['About', 'About'])
 
     app.unmount()
@@ -524,7 +524,7 @@ describe('website smoke test', () => {
     expect(host.querySelector('.mwnf-standalone-partner__logos img')).not.toBeNull()
     const viewItems = host.querySelector('.mwnf-standalone-partner__items')
     expect(viewItems.textContent.trim()).toBe('View Objects')
-    expect(viewItems.getAttribute('href')).toContain(`#/partner/${museum.id}/items`)
+    expect(viewItems.getAttribute('href')).toMatch(refHref('partner', museum.id, '/items'))
     expect(host.querySelector('.mwnf-standalone-partner__map-heading').textContent).toBe('The Partner on Google Maps')
     expect(host.querySelector('.mwnf-partner-map__embed').getAttribute('src')).toContain('https://maps.google.com/maps?q=')
     expect(host.querySelector('.mwnf-standalone-item__top')).not.toBeNull()
@@ -573,7 +573,9 @@ describe('website smoke test', () => {
     expect(names[0]).toBe('European Union')
     const logos = [...host.querySelectorAll('.mwnf-standalone-sp__logo img')].map((img) => img.getAttribute('src'))
     expect(logos).toHaveLength(sponsors.length)
-    expect(logos.every((src) => src && !src.includes('museumwnf.org'))).toBe(true)
+    // Served by the site, never by legacy's hosts.
+    const hostOf = (src) => new URL(src, 'https://site.test/').hostname
+    expect(logos.every((src) => src && hostOf(src) !== 'museumwnf.org' && !hostOf(src).endsWith('.museumwnf.org'))).toBe(true)
     expect([...host.querySelectorAll('.mwnf-standalone-item__back-link')].map((link) => link.textContent.trim()))
       .toEqual(['Back', 'Partner Museums', 'Other Partners'])
     app.unmount()
@@ -594,7 +596,7 @@ describe('website smoke test', () => {
     expect([...host.querySelectorAll('.mwnf-standalone-pcr__back > *')].map((el) => el.textContent)).toEqual(['Back', 'Sponsors', 'Partner Museums', 'Other Partners'])
     expect(host.querySelectorAll('.mwnf-standalone-results__tile').length).toBe(Math.min(20, objects.length))
     expect(host.querySelector('.mwnf-standalone-results__name').textContent).toBe('Coin (dirham)')
-    expect(host.querySelector('.mwnf-standalone-pcr__related a').getAttribute('href')).toContain(`#/partner/${rome.id}`)
+    expect(host.querySelector('.mwnf-standalone-pcr__related a').getAttribute('href')).toMatch(refHref('partner', rome.id))
     expect(host.querySelector('.mwnf-standalone-pages')).not.toBeNull()
     app.unmount()
 
@@ -642,9 +644,9 @@ describe('website smoke test', () => {
     expect(page).toBeTruthy()
 
     const { app, host } = await mountSite(`#/item/${encodeURIComponent(page.items[0].id)}?lang=en`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
-    const link = host.querySelector('.mwnf-on-display a[href*="#/exhibition/"]')
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-[a-z-]+\/#\/exhibition\/\d+\/\d+\?lang=en$/)
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
+    const link = host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-[a-z-]+\/#\/en\/exhibition\/\d+\/\d+$/)
     app.unmount()
   }, 30000)
 
@@ -660,7 +662,7 @@ describe('website smoke test', () => {
     const { app, host } = await mountSite(`#/item/${encodeURIComponent(items[0].id)}?lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.islamicart-artintro-link a')).not.toBeNull(), { timeout: 20000 })
     const link = host.querySelector('.islamicart-artintro-link a')
-    expect(link.getAttribute('href')).toBe(`${root.url}?lang=en`)
+    expect(link.getAttribute('href')).toBe(`${root.url}en/`)
     app.unmount()
   }, 30000)
 
@@ -690,10 +692,39 @@ describe('website smoke test', () => {
     expect(config.legacyRoutes).toEqual([])
   })
 
+  // ADR 009: 3.x's dynasty and exhibition addresses redirect to the new
+  // ones, which name the record by its reference.
+  it.each([
+    ['/dynasties/:id', '', 'dynasty', 'dynasty'],
+    ['/dynasties/:id/objects', '/objects', 'dynasty-related', 'dynasty'],
+    ['/dynasties/:id/timeline', '/timeline', 'dynasty-timeline', 'dynasty'],
+    ['/exhibitions/:id', '', 'exhibition', 'exhibition'],
+    ['/exhibitions/:id/introduction', '/introduction', 'exhibition-introduction', 'exhibition'],
+  ])('redirects the old address %s', async (_, rest, name, section) => {
+    const [dynasties, collections] = await loadEntities(['dynasties', 'collections'])
+    const root = collections.find((c) => c.purpose === 'exhibitions-root')
+    const id = section === 'dynasty' ? dynasties[0].id : collections.find((c) => c.parent_id === root.id).id
+    const { app, router } = await mountSite(`#/${section === 'dynasty' ? 'dynasties' : 'exhibitions'}/${id}${rest}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/${section}/[a-z0-9-]*-?${id.slice(-8)}${rest}$`))
+    app.unmount()
+  }, 30000)
+
+  it('redirects an old exhibition theme address', async () => {
+    const [collections] = await loadEntities(['collections'])
+    const root = collections.find((c) => c.purpose === 'exhibitions-root')
+    const exhibition = collections.find((c) => c.parent_id === root.id && collections.some((t) => t.parent_id === c.id))
+    const theme = collections.find((c) => c.parent_id === exhibition.id)
+    const { app, router } = await mountSite(`#/exhibitions/${exhibition.id}/theme/${theme.id}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('exhibition-theme'), { timeout: 20000 })
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(-8)}/theme/[a-z0-9-]*-?${theme.id.slice(-8)}$`))
+    app.unmount()
+  }, 30000)
+
   it('declares the entities every route reads', () => {
     // A view that renders records against `null` is the failure this prevents:
     // the router loads what a route names before the view is created.
-    for (const route of config.extraViews) {
+    for (const route of config.extraViews.filter((r) => !r.redirect)) {
       expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
     }
     expect(config.extraViews.find((r) => r.name === 'item').meta.entities).toContain('items')
@@ -776,7 +807,7 @@ describe('website smoke test', () => {
     expect(host.querySelector('.dyn-entrance__go button').textContent).toBe('GO')
     app.unmount()
 
-    const { app: profile, host: profileHost } = await mountSite(`#/dynasties/${id}`)
+    const { app: profile, host: profileHost } = await mountSite(`#/dynasty/${id}`)
     await vi.waitFor(() => expect(profileHost.querySelector('.dyn-profile__history')).not.toBeNull(), { timeout: 15000 })
     expect(profileHost.querySelector('.dyn-profile__name').textContent).toContain('Umayyads of al-Andalus')
     expect(profileHost.querySelector('.dyn-profile__name').textContent).toContain(`Also known as: ${umayyads.also_known_as}`)
@@ -786,7 +817,7 @@ describe('website smoke test', () => {
     // Legacy's links: its Artistic Introduction theme and its exhibition,
     // each on its mini-site (src/dynasties/links.json).
     const theme = related.find((a) => a.textContent.trim() === 'Artistic Introduction')
-    expect(theme.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-artistic-introduction\/#\/page\/\d+\/1\?lang=en$/)
+    expect(theme.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-artistic-introduction\/#\/en\/page\/\d+\/1$/)
     expect(profileHost.querySelector('.dyn-related__exhibitions').textContent.trim()).toBe('Exhibitions')
     const exhibition = related.find((a) => a.getAttribute('href').includes('islamicart-muslim-west'))
     expect(exhibition.textContent.trim()).toBe('The Muslim West')
@@ -830,7 +861,7 @@ describe('website smoke test', () => {
     }
     expect(umayyads.glossary_ids.length).toBeGreaterThan(0)
 
-    const { app, host } = await mountSite(`#/dynasties/${id}`)
+    const { app, host } = await mountSite(`#/dynasty/${id}`)
     await vi.waitFor(() => expect(host.querySelector('.dyn-profile__history .gloss-term')).not.toBeNull(), { timeout: 15000 })
     expect(document.querySelector('.dyn-glossary')).toBeNull()
     const term = host.querySelector('.dyn-profile__history .gloss-term')
@@ -851,7 +882,7 @@ describe('website smoke test', () => {
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-page__body')).not.toBeNull(), { timeout: 15000 })
     expect(host.querySelector('.mwnf-standalone-banner').textContent.trim()).toBe('Mission Statement')
     expect(host.querySelector('.mwnf-standalone-page__body').textContent).toContain('Like the other great traditions of world art')
-    expect(host.querySelector('.mwnf-standalone-page__link a').getAttribute('href')).toBe('#/permanent-collection')
+    expect(host.querySelector('.mwnf-standalone-page__link a').getAttribute('href')).toBe('#/en/permanent-collection')
     expect(host.querySelector('.mwnf-standalone-page__print-button').textContent).toBe('Print this page')
     app.unmount()
 

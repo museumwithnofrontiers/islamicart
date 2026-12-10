@@ -45,8 +45,8 @@ export function databaseQuery(old = {}) {
     const op = value(`op${n}`, `cond${n}`)
     set(`op${n}`, op ? op.toUpperCase() : null)
   }
-  set('since', value('from', 'date_from'))
-  set('until', value('to', 'date_to'))
+  set('from', value('from', 'date_from'))
+  set('to', value('to', 'date_to'))
   const language = value('searchlanguage')
   if (language && /^[a-z]{2}$/i.test(language)) query.searchlang = LANGUAGES[language.toLowerCase()] ?? language.toLowerCase()
   if (value('epm') === '1' || value('exp') != null) query.opt = 'epm'

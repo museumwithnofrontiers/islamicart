@@ -20,8 +20,8 @@ const logos = Object.fromEntries(
 )
 const sponsors = rows.map((row) => ({ ...row, logo: logos[row.logo] ?? '' }))
 
-const { t, locale } = useI18n()
-const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover, lang: locale.value } })
+const { t } = useI18n()
+const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover } })
 const back = computed(() => [
   { label: t('islamicart.pcr.back'), history: true },
   { label: t('islamicart.pmi.partnerMuseums'), to: list('museum') },

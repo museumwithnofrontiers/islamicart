@@ -30,7 +30,7 @@ const { locale } = useI18n()
 // window of its own (ItemTimeline.vue, hcr.php) at legacy's 790 by 600,
 // offered when the item's country has events.
 const router = useRouter()
-const timelineHref = (record) => router.resolve({ name: 'item-timeline', params: { id: record.id }, query: { lang: locale.value } }).href
+const timelineHref = (record) => router.resolve({ name: 'item-timeline', params: { id: record.id } }).href
 function openTimeline(record) {
   window.open(timelineHref(record), 'hcr', 'width=790,height=600,toolbar=0,resizable=0,directories=0,menubar=0,status=0,location=0,scrollbars=0')?.focus()
 }

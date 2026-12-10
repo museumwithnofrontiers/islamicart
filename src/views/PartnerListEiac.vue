@@ -14,7 +14,7 @@ import { eiacListGroups } from '../composables/partner.js'
 // and every language reads them; the names and countries are English too.
 
 const route = useRoute()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const type = computed(() => (route.query.type === 'institution' ? 'institution' : 'museum'))
 const groups = computed(() => eiacListGroups(type.value))
@@ -26,7 +26,7 @@ watch(type, () => {
   open.value = 0
 })
 
-const partnerLink = (partner) => ({ name: 'partner', params: { id: partner.id }, query: { lang: locale.value } })
+const partnerLink = (partner) => ({ name: 'partner', params: { id: partner.id } })
 const LANGUAGE_POLICY = 'https://www.museumwnf.org/about/language-policy'
 </script>
 

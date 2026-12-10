@@ -9,8 +9,8 @@ import { PROJECTS } from '../dataset.config.js'
 // Islamic Art Collections' row. Every word is legacy's own (islamicart.partner.*,
 // its translation table and the project's name).
 
-const { t, locale } = useI18n()
-const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover, lang: locale.value } })
+const { t } = useI18n()
+const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover } })
 const projects = computed(() => [
   {
     name: t('islamicart.partner.projectName'),
@@ -18,14 +18,14 @@ const projects = computed(() => [
     links: [
       { label: t('islamicart.partner.museums'), to: list('museum') },
       { label: t('islamicart.partner.others'), to: list('institution') },
-      { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors', query: { lang: locale.value } } },
+      { label: t('islamicart.partner.sponsors'), to: { name: 'sponsors' } },
       { label: t('islamicart.footer.credits'), href: mwnfLinks.credits },
     ],
   },
   {
     name: t('islamicart.partner.explore'),
     about: t('islamicart.partner.exploreAbout'),
-    links: [{ label: t('islamicart.partner.explorePartners'), to: { name: 'partners-explore', query: { type: 'museum', lang: locale.value } } }],
+    links: [{ label: t('islamicart.partner.explorePartners'), to: { name: 'partners-explore', query: { type: 'museum' } } }],
   },
 ])
 </script>

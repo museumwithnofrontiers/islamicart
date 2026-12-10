@@ -1,5 +1,4 @@
 <script setup>
-import { useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnerPage } from '@museumwnf/viewer-layout/standalone'
 import { PROJECTS } from '../dataset.config.js'
 import { exploreOnly, partnerItemsLink, partnerProfileView, listsAbout } from '../composables/partner.js'
@@ -11,9 +10,7 @@ import { exploreOnly, partnerItemsLink, partnerProfileView, listsAbout } from '.
 
 defineProps({ id: { type: String, required: true } })
 
-const { locale } = useI18n()
-
-const list = (type, project) => ({ name: 'partners-results', query: { type, project, lang: locale.value } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
 // Legacy's links back, for the list the partner is reached from. Explore's
 // per-country list is not built yet: its link waits for it.
 const back = (record) => [
@@ -21,7 +18,7 @@ const back = (record) => [
   ...(exploreOnly(record)
     ? [{ label: 'islamicart.pmi.allCountries', to: list('museum', PROJECTS.explore) }]
     : [
-        { label: 'islamicart.partner.sponsors', to: { name: 'sponsors', query: { lang: locale.value } } },
+        { label: 'islamicart.partner.sponsors', to: { name: 'sponsors' } },
         { label: 'islamicart.pmi.partnerMuseums', to: list('museum', PROJECTS.discover) },
         { label: 'islamicart.pmi.otherPartners', to: list('institution', PROJECTS.discover) },
       ]),

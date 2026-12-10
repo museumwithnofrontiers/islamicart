@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@museumwnf/viewer-core'
 import { StandaloneTimelineEntrance } from '@museumwnf/viewer-layout/standalone'
-import { dateOptions, entranceCountries } from '../composables/timeline.js'
+import { dateOptions, entranceCountries, timelineRouteQuery } from '../composables/timeline.js'
 
 // The Timeline entrance as legacy's hcr_home.php, the standalone family's
 // (viewer-layout's `StandaloneTimelineEntrance`): the country, the start and
@@ -17,7 +17,7 @@ const { t } = useI18n()
 const dates = computed(() => dateOptions(t))
 
 function go({ country, start, end }) {
-  return router.push({ name: 'timeline-results', query: { country, start: String(start), end: String(end) } })
+  return router.push({ name: 'timeline-results', query: timelineRouteQuery({ country, start, end }) })
 }
 </script>
 
