@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { byId, glossaryEntries, glossaryTermsFor, isRtl, md, mdInline, removeEndingPoint, useDataPackage, useGlossaryPopup, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { byId, glossaryEntries, glossaryTermsFor, isRtl, md, mdInline, removeEndingPoint, siteLink, useDataPackage, useGlossaryPopup, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { chromeSource } from '@museumwnf/viewer-layout'
 import { artIntroHref, artIntroPosition, artIntroRoot } from '../composables/artIntro.js'
 import { useData } from '../composables/data.js'
@@ -142,7 +142,7 @@ const inward = computed(() => (rtl.value ? REPLY : SHARE))
               </RouterLink>
             </div>
             <div v-if="theme" class="dyn-related__gap">
-              <a :href="theme" target="_blank">
+              <a :href="siteLink(theme)" target="_blank">
                 <svg class="dyn-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" :d="UP_RIGHT_FROM_SQUARE" /></svg>
                 {{ $t('islamicart.nav.artisticIntroduction') }}
               </a>
@@ -150,7 +150,7 @@ const inward = computed(() => (rtl.value ? REPLY : SHARE))
             <div v-if="exhibitions.length">
               <div class="dyn-related__exhibitions">{{ $t('islamicart.nav.exhibitions') }}</div>
               <div v-for="exhibition in exhibitions" :key="exhibition.id">
-                <a :href="exhibition.href" target="_blank">
+                <a :href="siteLink(exhibition.href)" target="_blank">
                   <svg class="dyn-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" :d="UP_RIGHT_FROM_SQUARE" /></svg>
                   {{ exhibition.label }}
                 </a>

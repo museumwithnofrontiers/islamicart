@@ -1,5 +1,5 @@
 <script setup>
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { useRouter } from 'vue-router'
 import {
   DynastyList, OnDisplayIn, PartnerPanel, RelatedMedia, SpecialFeatures,
@@ -152,10 +152,10 @@ const thgGalleryGroups = (record) => [{
 
     <template #sidebar="{ record, language, dir }">
       <p v-if="artIntroHome()" class="islamicart-artintro-link">
-        <a :href="artIntroHome()">{{ $t('islamicart.nav.artisticIntroduction') }}</a>
+        <a :href="siteLink(artIntroHome())">{{ $t('islamicart.nav.artisticIntroduction') }}</a>
       </p>
       <p v-if="hasEvents(record.country_id)" class="islamicart-timeline-link">
-        <a :href="timelineHref(record)" :title="$t('islamicart.item.timelineTooltip')" @click.prevent="openTimeline(record)">{{ $t('islamicart.item.timeline') }}</a>
+        <a :href="siteLink(timelineHref(record))" :title="$t('islamicart.item.timelineTooltip')" @click.prevent="openTimeline(record)">{{ $t('islamicart.item.timeline') }}</a>
       </p>
       <DynastyList
         v-if="itemDynasties(record, language).length"

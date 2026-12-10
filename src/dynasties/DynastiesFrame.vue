@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { SocialLinks, chromeSource } from '@museumwnf/viewer-layout'
 import './dynasties.css'
 
@@ -74,7 +74,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
     <div class="dyn-page">
       <header class="dyn-header">
         <div class="dyn-header__logo">
-          <a :href="standalone.logo?.href"><img v-if="logo" :src="logo" :alt="t('islamicart.identity.title')" /></a>
+          <a :href="siteLink(standalone.logo?.href)"><img v-if="logo" :src="logo" :alt="t('islamicart.identity.title')" /></a>
         </div>
         <div class="dyn-header__title">
           <RouterLink :to="{ name: 'dynasties' }"><span>{{ t('islamicart.identity.heading') }}</span></RouterLink>
@@ -84,7 +84,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
             <template v-for="(link, i) in headerLinks" :key="link.label">
               <span v-if="i" class="dyn-header__separator">|</span>
               <RouterLink v-if="link.to" :to="link.to">{{ words[link.label] }}</RouterLink>
-              <a v-else :href="link.href">{{ words[link.label] }}</a>
+              <a v-else :href="siteLink(link.href)">{{ words[link.label] }}</a>
             </template>
           </div>
           <div v-if="languages.length > 1" class="dyn-header__language">
@@ -111,7 +111,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
             <ul>
               <li v-for="link in menu" :key="link.label">
                 <RouterLink v-if="link.to" :to="link.to">{{ words[link.label] }}</RouterLink>
-                <a v-else :href="link.href" :target="link.external ? '_blank' : undefined" :rel="link.external ? 'noopener' : undefined">{{ words[link.label] }}</a>
+                <a v-else :href="siteLink(link.href)" :target="link.external ? '_blank' : undefined" :rel="link.external ? 'noopener' : undefined">{{ words[link.label] }}</a>
               </li>
             </ul>
           </div>
@@ -132,7 +132,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
       <footer class="dyn-footer">
         <div class="dyn-footer__links">
           <template v-for="link in footerLinks" :key="link.label">
-            <a :href="link.href" :target="link.external ? '_blank' : undefined" :rel="link.external ? 'noopener' : undefined">{{ words[link.label] }}</a> |
+            <a :href="siteLink(link.href)" :target="link.external ? '_blank' : undefined" :rel="link.external ? 'noopener' : undefined">{{ words[link.label] }}</a> |
           </template>
           <span>{{ t('islamicart.footer.copyright') }} {{ year }}</span>
         </div>

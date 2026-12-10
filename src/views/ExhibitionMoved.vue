@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { exhibitionsTree, minisiteHref } from '../composables/exhibitions.js'
 
 // An exhibition's pages left this site: each exhibition is a website of its
@@ -26,7 +26,7 @@ watchEffect(() => {
 
 <template>
   <div class="mwnf-panel">
-    <p v-if="target"><a :href="target">{{ t('standalone.nav.exhibitions') }}</a></p>
+    <p v-if="target"><a :href="siteLink(target)">{{ t('standalone.nav.exhibitions') }}</a></p>
     <p v-else>{{ t('standalone.notFound.exhibitions') }}</p>
   </div>
 </template>

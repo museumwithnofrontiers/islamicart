@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { I18nTextInline, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
+import { I18nTextInline, siteLink, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { SocialLinks, chromeSource } from '@museumwnf/viewer-layout'
 import { exhibitionsTree, minisiteHref } from '../composables/exhibitions.js'
 import { useData } from '../composables/data.js'
@@ -114,14 +114,14 @@ const words = computed(() => ({
       <div class="exh-page">
         <header class="exh-header" :style="{ backgroundImage: `url(${frame('bg_picture_1.jpg')})` }">
           <div class="exh-header__logo">
-            <a :href="standalone.logo?.href"><img v-if="logo" :src="logo" :alt="t('islamicart.identity.title')" height="60" /></a>
+            <a :href="siteLink(standalone.logo?.href)"><img v-if="logo" :src="logo" :alt="t('islamicart.identity.title')" height="60" /></a>
           </div>
           <div class="exh-header__nav">
             <div>
               <template v-for="(link, i) in headerLinks" :key="link.label">
                 <template v-if="i">&nbsp;|&nbsp;</template>
                 <RouterLink v-if="link.to" :to="link.to" class="exh-header__link">{{ words[link.label] }}</RouterLink>
-                <a v-else :href="link.href" class="exh-header__link">{{ words[link.label] }}</a>
+                <a v-else :href="siteLink(link.href)" class="exh-header__link">{{ words[link.label] }}</a>
               </template>
             </div>
             <div v-if="languages.length > 1">
@@ -145,7 +145,7 @@ const words = computed(() => ({
 
           <ul v-for="(column, c) in columns" :key="c" class="exh-menu" :class="`exh-menu--${c + 1}`">
             <li v-for="exhibition in column" :key="exhibition.id">
-              &gt; <a :href="exhibition.href" @mouseenter="show(exhibition)" @focus="show(exhibition)" @mouseleave="hide" @blur="hide">{{ exhibition.title }}</a>
+              &gt; <a :href="siteLink(exhibition.href)" @mouseenter="show(exhibition)" @focus="show(exhibition)" @mouseleave="hide" @blur="hide">{{ exhibition.title }}</a>
             </li>
           </ul>
 
@@ -163,7 +163,7 @@ const words = computed(() => ({
               <template v-if="i">|</template>
               <li>
                 <RouterLink v-if="link.to" :to="link.to">{{ words[link.label] }}</RouterLink>
-                <a v-else :href="link.href">{{ words[link.label] }}</a>
+                <a v-else :href="siteLink(link.href)">{{ words[link.label] }}</a>
               </li>
             </template>
           </ul>
@@ -171,7 +171,7 @@ const words = computed(() => ({
         <div class="exh-strip" />
         <footer class="exh-footer">
           <template v-for="link in footerLinks" :key="link.label">
-            <a :href="link.href">{{ words[link.label] }}</a>&nbsp;|&nbsp;
+            <a :href="siteLink(link.href)">{{ words[link.label] }}</a>&nbsp;|&nbsp;
           </template>{{ t('islamicart.footer.copyright') }} {{ year }}
         </footer>
       </div>
