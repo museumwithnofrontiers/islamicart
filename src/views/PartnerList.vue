@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { I18nTextInline, useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnerList } from '@museumwnf/viewer-layout/standalone'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectParam } from '../dataset.config.js'
 import { useData } from '../composables/data.js'
 import { partnerListGroups } from '../composables/partner.js'
 
@@ -32,7 +32,7 @@ const groups = computed(() =>
   })),
 )
 
-const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project: projectParam(project) } })
 const back = computed(() => [
   { label: t('islamicart.pcr.back'), history: true },
   museums.value

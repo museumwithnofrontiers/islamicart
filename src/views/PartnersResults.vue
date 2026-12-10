@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n, useProjects } from '@museumwnf/viewer-core'
 import { PartnerListView } from '@museumwnf/viewer-layout/views'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectFromParam, projectParam } from '../dataset.config.js'
 import { partnersResultsSpec } from '../composables/partner.js'
 import PartnerList from './PartnerList.vue'
 
@@ -21,14 +21,12 @@ const { label: projectName } = useProjects()
 const filterType = computed(() => (route.query.type === 'institution' ? 'institution' : 'museum'))
 const otherType = computed(() => (filterType.value === 'museum' ? 'institution' : 'museum'))
 
-const knownProjects = new Set(Object.values(PROJECTS))
-
 // 'Discover Islamic Art' and 'Explore Islamic Art Collections' are two
 // entirely separate curated lists in legacy — never merged into one, unlike
 // Permanent Collection/Database — each reached from the entrance's own link
 // (PartnersEntrance.vue), which always sends one of `dataset.config.js`'s
 // `PROJECTS`; anything else falls back to the primary project.
-const project = computed(() => (knownProjects.has(route.query.project) ? route.query.project : PROJECTS.discover))
+const project = computed(() => projectFromParam(route.query.project) ?? PROJECTS.discover)
 
 const spec = computed(() => partnersResultsSpec(filterType.value, project.value))
 
@@ -56,7 +54,7 @@ const otherTypeLabel = computed(() =>
 
     <div class="mwnf-panel">
       <p class="other-type">
-        <RouterLink :to="{ path: '/partners/results', query: { type: otherType, project } }">
+        <RouterLink :to="{ path: '/partners/results', query: { type: otherType, project: projectParam(project) } }">
           {{ otherTypeLabel }}
         </RouterLink>
       </p>

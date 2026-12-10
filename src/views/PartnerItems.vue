@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { removeEndingPoint, useI18n } from '@museumwnf/viewer-core'
 import { CatalogueResultsView } from '@museumwnf/viewer-layout/views'
 import { StandalonePagination, StandaloneResultsGrid } from '@museumwnf/viewer-layout/standalone'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectParam } from '../dataset.config.js'
 import { useData } from '../composables/data.js'
 import { exploreOnly, partnerItemsSpec } from '../composables/partner.js'
 
@@ -29,7 +29,7 @@ const place = computed(() =>
     .join(', '),
 )
 
-const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project: projectParam(project) } })
 // Legacy's links back, for the list the partner is reached from. Explore's
 // per-country list is not built yet: its link waits for it.
 const backLinks = computed(() =>

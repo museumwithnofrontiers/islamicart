@@ -1,4 +1,4 @@
-import { languageLabels, mwnfLinks, offeredLanguages, removeEndingPoint, sectionMeta, useDataPackage } from '@museumwnf/viewer-core'
+import { isUuid, languageLabels, mwnfLinks, offeredLanguages, removeEndingPoint, sectionMeta, shortId, useDataPackage } from '@museumwnf/viewer-core'
 import { DATABASE_QUERY_REFS, mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
 import homeItems from './home-items.json'
@@ -148,7 +148,7 @@ export default {
           // Legacy's pm_partner_list_eiac.php?type=museum: the museums of
           // PROJECTS.explore (declared below, after this object is built):
           // the manifest's second project.
-          to: { name: 'partners-results', query: { type: 'museum', project: manifest.projectIds?.[1] } },
+          to: { name: 'partners-results', query: { type: 'museum', project: projectParam(manifest.projectIds?.[1]) } },
           gap: true,
         },
       ],
@@ -369,11 +369,13 @@ export default {
       path: '/partners/results',
       name: 'partners-results',
       component: () => import('./views/PartnersResults.vue'),
-      meta: meta('partners', 'partners', 'countries'),
+      // The `project` filter names a project by its short id (ADR 009): an
+      // address with the full UUID is shortened.
+      meta: { ...meta('partners', 'partners', 'countries'), queryRefs: { project: [] } },
       // Explore Islamic Art Collections' list is a page of its own, with its
       // own band; the links that name the project still reach it.
       beforeEnter: (to) =>
-        to.query.project === PROJECTS.explore
+        projectFromParam(to.query.project) === PROJECTS.explore
           ? { name: 'partners-explore', query: { type: to.query.type } }
           : true,
     },
@@ -495,6 +497,20 @@ export const PROJECTS = {
   // 'Explore Islamic Art Collections' — legacy's "Include Explore Islamic
   // Art Collections" checkbox, opt-in.
   explore: manifest.projectIds?.[1],
+}
+
+// The `project` filter of an address names a project by its short id (ADR 009):
+// projectParam writes it; projectFromParam reads it back, a full UUID too,
+// into one of PROJECTS (null for any other value). Function declarations, as
+// the home page's link above uses one before PROJECTS is built.
+export function projectParam(id) {
+  return isUuid(id) ? shortId(id) : id
+}
+
+export function projectFromParam(value) {
+  const text = String(Array.isArray(value) ? value[0] : (value ?? '')).toLowerCase()
+  if (!text) return null
+  return Object.values(PROJECTS).find((id) => id && (id === text || shortId(id) === text)) ?? null
 }
 
 export const search = {
