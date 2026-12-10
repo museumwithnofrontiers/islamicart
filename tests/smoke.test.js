@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { glossaryTermsForText, loadEntities, mergeMessages, projectLabel, useDataPackage } from '@museumwnf/viewer-core'
+import { glossaryTermsForText, loadEntities, mergeMessages, projectLabel, shortId, useDataPackage } from '@museumwnf/viewer-core'
 import { checkOfferedLanguages, checkRoutes, checkSectionMeta, checkTextsRendered, mountSite as mountOn } from '@museumwnf/viewer-core/testing'
 import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/standalone'
 import ownTexts from '../locales/en.json'
@@ -453,8 +453,12 @@ describe('website smoke test', () => {
   // the data package nests associated museums under its main one (G.1's
   // `level`/`parent_id`).
   it("renders Discover's partner museums as legacy's list, a country's associated museums behind its toggle", async () => {
+    // An older link names the project by its full UUID: the address is
+    // replaced with the short id (ADR 009).
     const { app, host } = await mountSite(`#/partners/results?type=museum&project=${PROJECTS.discover}&lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-pl__group')).not.toBeNull(), { timeout: 20000 })
+    await vi.waitFor(() => expect(window.location.hash).toContain(`project=${shortId(PROJECTS.discover)}`))
+    expect(window.location.hash).not.toContain(PROJECTS.discover)
 
     expect([...host.querySelectorAll('.mwnf-standalone-pl__heads h3')].map((h) => h.textContent)).toEqual(['Partner Museums', 'Associated Museums'])
     const countries = [...host.querySelectorAll('.mwnf-standalone-pl__group')]
@@ -494,7 +498,8 @@ describe('website smoke test', () => {
     ])
     const links = (row) => [...row.querySelectorAll('.mwnf-standalone-pe__links a')]
     expect(links(rows[0]).map((a) => a.textContent.trim())).toEqual(['Partner Museums', 'Other Partners', 'Sponsors', 'Credits'])
-    expect(links(rows[0])[0].getAttribute('href')).toContain(`project=${PROJECTS.discover}`)
+    expect(links(rows[0])[0].getAttribute('href')).toContain(`project=${shortId(PROJECTS.discover)}`)
+    expect(links(rows[0])[0].getAttribute('href')).not.toContain(PROJECTS.discover)
     expect(links(rows[1]).map((a) => a.textContent.trim())).toEqual(['Partners'])
     expect(links(rows[1])[0].getAttribute('href')).toContain('#/en/partners/explore')
     expect(rows.map((row) => row.querySelector('.mwnf-standalone-pe__about').textContent.trim())).toEqual(['About', 'About'])

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core'
 import { StandaloneSponsorList } from '@museumwnf/viewer-layout/standalone'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectParam } from '../dataset.config.js'
 import rows from '../legacy/sponsors.json'
 
 // atrium_sponsor_detail.php?id=ISL&flg=inter, the Sponsors page the partner
@@ -21,7 +21,7 @@ const logos = Object.fromEntries(
 const sponsors = rows.map((row) => ({ ...row, logo: logos[row.logo] ?? '' }))
 
 const { t } = useI18n()
-const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover } })
+const list = (type) => ({ name: 'partners-results', query: { type, project: projectParam(PROJECTS.discover) } })
 const back = computed(() => [
   { label: t('islamicart.pcr.back'), history: true },
   { label: t('islamicart.pmi.partnerMuseums'), to: list('museum') },

@@ -1,6 +1,6 @@
 <script setup>
 import { StandalonePartnerPage } from '@museumwnf/viewer-layout/standalone'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectParam } from '../dataset.config.js'
 import { exploreOnly, partnerItemsLink, partnerProfileView, listsAbout } from '../composables/partner.js'
 
 // The partner profile as legacy's pm_partner.php: the standalone family's
@@ -10,7 +10,7 @@ import { exploreOnly, partnerItemsLink, partnerProfileView, listsAbout } from '.
 
 defineProps({ id: { type: String, required: true } })
 
-const list = (type, project) => ({ name: 'partners-results', query: { type, project } })
+const list = (type, project) => ({ name: 'partners-results', query: { type, project: projectParam(project) } })
 // Legacy's links back, for the list the partner is reached from. Explore's
 // per-country list is not built yet: its link waits for it.
 const back = (record) => [

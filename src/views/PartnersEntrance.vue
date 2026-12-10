@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { mwnfLinks, useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnersEntrance } from '@museumwnf/viewer-layout/standalone'
-import { PROJECTS } from '../dataset.config.js'
+import { PROJECTS, projectParam } from '../dataset.config.js'
 
 // Discover Islamic Art's Partners entrance, legacy's partners.php (the menu's
 // Partners): the project's box, its About text and links, then Explore
@@ -10,7 +10,7 @@ import { PROJECTS } from '../dataset.config.js'
 // its translation table and the project's name).
 
 const { t } = useI18n()
-const list = (type) => ({ name: 'partners-results', query: { type, project: PROJECTS.discover } })
+const list = (type) => ({ name: 'partners-results', query: { type, project: projectParam(PROJECTS.discover) } })
 const projects = computed(() => [
   {
     name: t('islamicart.partner.projectName'),
