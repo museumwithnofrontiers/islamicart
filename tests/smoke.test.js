@@ -644,9 +644,9 @@ describe('website smoke test', () => {
     expect(page).toBeTruthy()
 
     const { app, host } = await mountSite(`#/item/${encodeURIComponent(page.items[0].id)}?lang=en`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
-    const link = host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-[a-z-]+\/#\/en\/exhibition\/\d+\/\d+$/)
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/theme/"]')).not.toBeNull(), { timeout: 20000 })
+    const link = host.querySelector('.mwnf-on-display a[href*="#/en/theme/"]')
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-[a-z-]+\/#\/en\/theme\/\d+\/\d+$/)
     app.unmount()
   }, 30000)
 
@@ -817,7 +817,7 @@ describe('website smoke test', () => {
     // Legacy's links: its Artistic Introduction theme and its exhibition,
     // each on its mini-site (src/dynasties/links.json).
     const theme = related.find((a) => a.textContent.trim() === 'Artistic Introduction')
-    expect(theme.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-artistic-introduction\/#\/en\/page\/\d+\/1$/)
+    expect(theme.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/islamicart-artistic-introduction\/#\/en\/theme\/\d+\/1$/)
     expect(profileHost.querySelector('.dyn-related__exhibitions').textContent.trim()).toBe('Exhibitions')
     const exhibition = related.find((a) => a.getAttribute('href').includes('islamicart-muslim-west'))
     expect(exhibition.textContent.trim()).toBe('The Muslim West')
