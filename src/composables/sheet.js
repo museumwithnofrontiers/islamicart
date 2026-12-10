@@ -170,7 +170,7 @@ export function legacyCitation(c, { permalink, year }) {
   const phrase = renderInline(
     c.t(c.record.project_id === PROJECTS.explore ? 'islamicart.sheet.citationEpm' : 'islamicart.sheet.citationIsl'),
   )
-  const sentence = `${[escapeHtml(writers), `"${escapeHtml(name)}"`].filter(Boolean).join(' ')} ${phrase} ${year}.`
+  const sentence = `${[escapeHtml(writers), `"${escapeHtml(name)}"`].filter(Boolean).join(' ')} ${phrase}\u00a0${year}.`
   return permalink ? `${sentence} <br><i>${escapeHtml(permalink)}</i>` : sentence
 }
 

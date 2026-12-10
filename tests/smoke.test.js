@@ -87,11 +87,6 @@ describe('website smoke test', () => {
   // Explore Islamic Art Collections records together. The tile count alone
   // would not show this — a page holds twenty regardless — so this reads the
   // heading's "[N Objects, M Monuments]" against the package.
-  // The database results' count, legacy's "Results of your search | 431 records".
-  function summaryTotal(host) {
-    return Number(host.querySelector('.mwnf-standalone-pcr__heading').textContent.match(/\| (\d+)/)[1])
-  }
-
   function headingTotal(host) {
     const [, objects = '0', monuments = '0'] = host.querySelector('.mwnf-standalone-pcr__count').textContent
       .match(/\[(?:(\d+) Objects)?(?:, )?(?:(\d+) Monuments)?\]/) ?? []
@@ -578,7 +573,9 @@ describe('website smoke test', () => {
     expect(names[0]).toBe('European Union')
     const logos = [...host.querySelectorAll('.mwnf-standalone-sp__logo img')].map((img) => img.getAttribute('src'))
     expect(logos).toHaveLength(sponsors.length)
-    expect(logos.every((src) => src && !src.includes('museumwnf.org'))).toBe(true)
+    // Served by the site, never by legacy's hosts.
+    const hostOf = (src) => new URL(src, 'https://site.test/').hostname
+    expect(logos.every((src) => src && hostOf(src) !== 'museumwnf.org' && !hostOf(src).endsWith('.museumwnf.org'))).toBe(true)
     expect([...host.querySelectorAll('.mwnf-standalone-item__back-link')].map((link) => link.textContent.trim()))
       .toEqual(['Back', 'Partner Museums', 'Other Partners'])
     app.unmount()
