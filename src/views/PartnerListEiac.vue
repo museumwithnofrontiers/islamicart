@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { eiacListGroups } from '../composables/partner.js'
 
 // Explore Islamic Art Collections' partners as legacy's
@@ -38,7 +38,7 @@ const LANGUAGE_POLICY = 'https://www.museumwnf.org/about/language-policy'
     <p class="islamicart-eiac__subtitle"><span>{{ t('islamicart.eiac.subtitle') }}</span></p>
     <div class="islamicart-eiac__heads">
       <h3>{{ t('islamicart.eiac.institutions') }}</h3>
-      <p><a :href="LANGUAGE_POLICY" :title="t('islamicart.eiac.languagePolicyTooltip')">{{ t('islamicart.eiac.languagePolicy') }}</a></p>
+      <p><a :href="siteLink(LANGUAGE_POLICY)" :title="t('islamicart.eiac.languagePolicyTooltip')">{{ t('islamicart.eiac.languagePolicy') }}</a></p>
     </div>
 
     <div class="islamicart-eiac__list">

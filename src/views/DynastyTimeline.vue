@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isRtl, md, mdInline, removeEndingPoint, useI18n } from '@museumwnf/viewer-core'
+import { isRtl, md, mdInline, removeEndingPoint, siteLink, useI18n } from '@museumwnf/viewer-core'
 import { useData } from '../composables/data.js'
 import { useDynasties } from '../composables/dynasties.js'
 import DynastiesBack from '../dynasties/DynastiesBack.vue'
@@ -76,7 +76,7 @@ const go = (to) => router.push({ query: { ...route.query, page: to === 1 ? undef
                 <svg class="dyn-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" :d="DOWNLOAD" /></svg>{{ $t('islamicart.dynasties.download') }}
               </p>
               <p>
-                <a :href="allEventsHref" target="_blank">
+                <a :href="siteLink(allEventsHref)" target="_blank">
                   <svg class="dyn-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="currentColor" :d="UP_RIGHT_FROM_SQUARE" /></svg>{{ $t('islamicart.dynasties.allEvents') }}
                 </a>
               </p>

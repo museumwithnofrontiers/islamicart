@@ -1,7 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { artIntroHref, artIntroPosition, artIntroRoot } from '../composables/artIntro.js'
 
 // The Artistic Introduction's pages left this site: it is a website of its
@@ -25,7 +25,7 @@ watchEffect(() => {
 
 <template>
   <div class="mwnf-panel">
-    <p v-if="target"><a :href="target">{{ t('islamicart.nav.artisticIntroduction') }}</a></p>
+    <p v-if="target"><a :href="siteLink(target)">{{ t('islamicart.nav.artisticIntroduction') }}</a></p>
     <p v-else>{{ t('islamicart.notFound.artIntro') }}</p>
   </div>
 </template>
